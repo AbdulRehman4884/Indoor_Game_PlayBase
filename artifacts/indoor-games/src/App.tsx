@@ -14,6 +14,16 @@ import CheckIn from "@/pages/check-in";
 import Profile from "@/pages/profile";
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminVenues from "@/pages/admin/venues";
+import ClubsPage from "@/pages/clubs/index";
+import CreateClubPage from "@/pages/clubs/create";
+import ClubDetailPage from "@/pages/clubs/detail";
+import TournamentsPage from "@/pages/tournaments/index";
+import CreateTournamentPage from "@/pages/tournaments/create";
+import TournamentDetailPage from "@/pages/tournaments/detail";
+import CommunityPage from "@/pages/community";
+import VenueManagerDashboard from "@/pages/venue-manager/index";
+import VenueManagerBookingsPage from "@/pages/venue-manager/bookings";
+import VenueManagerVenuesPage from "@/pages/venue-manager/venues";
 import NotFound from "@/pages/not-found";
 
 // Global fetch interceptor to inject JWT Auth Token
@@ -52,6 +62,16 @@ function Router() {
         <Route path="/bookings" component={MyBookings} />
         <Route path="/checkin" component={CheckIn} />
         <Route path="/profile" component={Profile} />
+        <Route path="/clubs" component={ClubsPage} />
+        <Route path="/clubs/create" component={CreateClubPage} />
+        <Route path="/clubs/:id" component={ClubDetailPage} />
+        <Route path="/tournaments" component={TournamentsPage} />
+        <Route path="/tournaments/create" component={CreateTournamentPage} />
+        <Route path="/tournaments/:id" component={TournamentDetailPage} />
+        <Route path="/community" component={CommunityPage} />
+        <Route path="/venue-manager" component={VenueManagerDashboard} />
+        <Route path="/venue-manager/bookings" component={VenueManagerBookingsPage} />
+        <Route path="/venue-manager/venues" component={VenueManagerVenuesPage} />
         <Route path="/admin" component={AdminDashboard} />
         <Route path="/admin/venues" component={AdminVenues} />
         <Route component={NotFound} />

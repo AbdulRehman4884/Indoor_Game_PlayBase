@@ -3,13 +3,13 @@ import { Link, useLocation } from "wouter";
 import { useTranslation } from "@/lib/i18n";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "./ui/primitives";
-import { Dumbbell, User as UserIcon, LogOut, Menu, Globe, Calendar, LayoutDashboard } from "lucide-react";
+import { Dumbbell, User as UserIcon, LogOut, Menu, Globe, Trophy, Users, MessageSquare, Building2, LayoutDashboard, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { t, lang, setLang, dir } = useTranslation();
-  const { isAuthenticated, user, logout, isAdmin } = useAuth();
+  const { isAuthenticated, user, logout, isAdmin, isVenueManager } = useAuth();
   const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -18,15 +18,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = lang;
   }, [dir, lang]);
 
-  const toggleLang = () => {
-    setLang(lang === 'en' ? 'ur' : 'en');
-  };
+  const toggleLang = () => setLang(lang === 'en' ? 'ur' : 'en');
 
   const navLinks = [
     { href: "/", label: t("nav.home") },
     { href: "/venues", label: t("nav.venues") },
+    { href: "/clubs", label: t("nav.clubs"), icon: Users },
+    { href: "/tournaments", label: t("nav.tournaments"), icon: Trophy },
+    { href: "/community", label: t("nav.community"), icon: MessageSquare },
     ...(isAuthenticated ? [{ href: "/bookings", label: t("nav.my_bookings") }] : []),
-    ...(isAdmin ? [{ href: "/admin", label: t("nav.admin") }] : []),
+  ];
+
+  const managerLinks = [
+    ...(isVenueManager ? [{ href: "/venue-manager", label: t("nav.venue_portal"), icon: Building2 }] : []),
+    ...(isAdmin ? [{ href: "/admin", label: t("nav.admin"), icon: LayoutDashboard }] : []),
   ];
 
   return (
@@ -34,7 +39,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-background/80 backdrop-blur-xl">
         <div className="container mx-auto px-4 h-20 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
+          <Link href="/" className="flex items-center gap-3 group shrink-0">
             <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground transform group-hover:rotate-12 transition-all">
               <Dumbbell className="w-6 h-6" />
             </div>
@@ -44,12 +49,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden lg:flex items-center gap-6">
             {navLinks.map((link) => (
-              <Link 
-                key={link.href} 
+              <Link
+                key={link.href}
                 href={link.href}
                 className={`text-sm font-bold uppercase tracking-wider transition-colors hover:text-primary ${location === link.href ? 'text-primary' : 'text-muted-foreground'}`}
+              >
+                {link.label}
+              </Link>
+            ))}
+            {managerLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`text-sm font-bold uppercase tracking-wider transition-colors hover:text-primary px-3 py-1.5 rounded-lg border ${location.startsWith(link.href) ? 'text-primary border-primary/30 bg-primary/10' : 'text-muted-foreground border-border hover:border-primary/30'}`}
               >
                 {link.label}
               </Link>
@@ -57,18 +71,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden lg:flex items-center gap-4 shrink-0">
             <Button variant="ghost" size="icon" onClick={toggleLang} title="Toggle Language">
               <Globe className="w-5 h-5" />
             </Button>
-            
+
             {isAuthenticated ? (
               <div className="flex items-center gap-3">
                 <Link href="/profile" className="flex items-center gap-2 text-sm font-bold hover:text-primary transition-colors">
                   <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center border border-border">
-                    {user?.avatarUrl ? <img src={user.avatarUrl} className="w-full h-full rounded-full object-cover" alt=""/> : <UserIcon className="w-4 h-4" />}
+                    {user?.avatarUrl ? <img src={user.avatarUrl} className="w-full h-full rounded-full object-cover" alt="" /> : <UserIcon className="w-4 h-4" />}
                   </div>
-                  <span>{user?.name}</span>
+                  <span className="max-w-[100px] truncate">{user?.name}</span>
                 </Link>
                 <Button variant="ghost" size="icon" onClick={logout}>
                   <LogOut className="w-5 h-5 text-destructive" />
@@ -82,8 +96,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Mobile Menu Toggle */}
-          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-            <Menu className="w-6 h-6" />
+          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </Button>
         </div>
 
@@ -94,33 +108,37 @@ export function Layout({ children }: { children: React.ReactNode }) {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="md:hidden overflow-hidden border-t border-white/5 bg-card/95 backdrop-blur-xl"
+              className="lg:hidden overflow-hidden border-t border-white/5 bg-card/95 backdrop-blur-xl"
             >
-              <div className="flex flex-col p-4 gap-4">
-                {navLinks.map((link) => (
-                  <Link 
-                    key={link.href} 
-                    href={link.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-lg font-bold p-2 rounded-lg hover:bg-white/5"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
+              <div className="flex flex-col p-4 gap-2">
+                {[...navLinks, ...managerLinks].map((link) => {
+                  const Icon = (link as any).icon;
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`text-base font-bold p-3 rounded-xl flex items-center gap-3 hover:bg-white/5 transition-colors ${location === link.href || (link.href !== '/' && location.startsWith(link.href)) ? 'text-primary bg-primary/5' : 'text-muted-foreground'}`}
+                    >
+                      {Icon && <Icon className="w-5 h-5" />}
+                      {link.label}
+                    </Link>
+                  );
+                })}
                 <div className="h-px bg-white/10 my-2" />
-                <div className="flex items-center justify-between p-2">
-                  <span className="font-bold text-muted-foreground">Language</span>
+                <div className="flex items-center justify-between p-3">
+                  <span className="font-bold text-muted-foreground">Language / زبان</span>
                   <Button variant="outline" size="sm" onClick={toggleLang}>
-                    {lang === 'en' ? 'Urdu' : 'English'}
+                    {lang === 'en' ? 'اردو' : 'English'}
                   </Button>
                 </div>
                 {isAuthenticated ? (
                   <>
-                    <Link href="/profile" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 p-2 font-bold text-primary">
-                      <UserIcon className="w-5 h-5" /> Profile
+                    <Link href="/profile" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 p-3 font-bold text-primary rounded-xl hover:bg-white/5">
+                      <UserIcon className="w-5 h-5" /> {t("nav.profile")}
                     </Link>
                     <Button variant="danger" className="w-full justify-start" onClick={() => { logout(); setMobileMenuOpen(false); }}>
-                      <LogOut className="w-5 h-5 mr-2" /> Logout
+                      <LogOut className="w-5 h-5 mr-2" /> {t("nav.logout")}
                     </Button>
                   </>
                 ) : (
@@ -141,18 +159,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Footer */}
       <footer className="border-t border-white/5 bg-card py-12 mt-auto relative z-10">
-        <div className="container mx-auto px-4 text-center">
+        <div className="container mx-auto px-4">
           <div className="flex items-center justify-center gap-3 mb-6">
             <Dumbbell className="w-8 h-8 text-primary" />
             <span className="font-display font-black text-2xl tracking-tighter text-white">
               PLAY<span className="text-primary">BASE</span>
             </span>
           </div>
-          <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-            The premier platform for finding and booking indoor sports facilities instantly. Elevate your game today.
+          <div className="flex flex-wrap justify-center gap-6 mb-6 text-sm text-muted-foreground">
+            <Link href="/venues" className="hover:text-white transition-colors">Venues</Link>
+            <Link href="/clubs" className="hover:text-white transition-colors">Clubs</Link>
+            <Link href="/tournaments" className="hover:text-white transition-colors">Tournaments</Link>
+            <Link href="/community" className="hover:text-white transition-colors">Community</Link>
+          </div>
+          <p className="text-muted-foreground text-center mb-6 max-w-md mx-auto text-sm">
+            The premier platform for finding and booking indoor sports venues in Pakistan.
           </p>
-          <div className="text-sm text-muted-foreground/60">
-            &copy; {new Date().getFullYear()} PlayBase. All rights reserved.
+          <div className="text-sm text-muted-foreground/60 text-center">
+            &copy; {new Date().getFullYear()} PlayBase Pakistan. All rights reserved.
           </div>
         </div>
       </footer>

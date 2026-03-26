@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Indoor Games Booking Platform API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from "zod";
 
@@ -14,9 +14,6 @@ export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
 
-/**
- * @summary Register a new user
- */
 export const registerUserBodyPasswordMin = 6;
 
 export const registerUserBodyRoleDefault = `player`;
@@ -33,9 +30,6 @@ export const RegisterUserBody = zod.object({
   language: zod.enum(["en", "ur"]).default(registerUserBodyLanguageDefault),
 });
 
-/**
- * @summary Login user
- */
 export const LoginUserBody = zod.object({
   email: zod.string().email(),
   password: zod.string(),
@@ -55,16 +49,10 @@ export const LoginUserResponse = zod.object({
   token: zod.string(),
 });
 
-/**
- * @summary Logout user
- */
 export const LogoutUserResponse = zod.object({
   message: zod.string(),
 });
 
-/**
- * @summary Get current user profile
- */
 export const GetCurrentUserResponse = zod.object({
   id: zod.number(),
   name: zod.string(),
@@ -76,9 +64,6 @@ export const GetCurrentUserResponse = zod.object({
   createdAt: zod.date(),
 });
 
-/**
- * @summary Update current user profile
- */
 export const UpdateCurrentUserBody = zod.object({
   name: zod.string().optional(),
   phone: zod.string().optional(),
@@ -97,9 +82,6 @@ export const UpdateCurrentUserResponse = zod.object({
   createdAt: zod.date(),
 });
 
-/**
- * @summary List all sport categories
- */
 export const ListSportsResponseItem = zod.object({
   id: zod.number(),
   name: zod.string(),
@@ -108,9 +90,6 @@ export const ListSportsResponseItem = zod.object({
 });
 export const ListSportsResponse = zod.array(ListSportsResponseItem);
 
-/**
- * @summary List/search venues
- */
 export const listVenuesQueryPageDefault = 1;
 export const listVenuesQueryLimitDefault = 12;
 
@@ -150,9 +129,6 @@ export const ListVenuesResponse = zod.object({
   totalPages: zod.number(),
 });
 
-/**
- * @summary Create a new venue (admin only)
- */
 export const CreateVenueBody = zod.object({
   name: zod.string(),
   description: zod.string().optional(),
@@ -168,9 +144,6 @@ export const CreateVenueBody = zod.object({
   isActive: zod.boolean().optional(),
 });
 
-/**
- * @summary Get venue details
- */
 export const GetVenueParams = zod.object({
   venueId: zod.coerce.number(),
 });
@@ -195,9 +168,6 @@ export const GetVenueResponse = zod.object({
   createdAt: zod.date(),
 });
 
-/**
- * @summary Update venue (admin/owner only)
- */
 export const UpdateVenueParams = zod.object({
   venueId: zod.coerce.number(),
 });
@@ -237,9 +207,6 @@ export const UpdateVenueResponse = zod.object({
   createdAt: zod.date(),
 });
 
-/**
- * @summary Delete venue (admin only)
- */
 export const DeleteVenueParams = zod.object({
   venueId: zod.coerce.number(),
 });
@@ -248,9 +215,6 @@ export const DeleteVenueResponse = zod.object({
   message: zod.string(),
 });
 
-/**
- * @summary Get available time slots for a venue
- */
 export const GetVenueAvailabilityParams = zod.object({
   venueId: zod.coerce.number(),
 });
@@ -269,15 +233,10 @@ export const GetVenueAvailabilityResponse = zod.array(
   GetVenueAvailabilityResponseItem,
 );
 
-/**
- * @summary List user's bookings
- */
 export const listBookingsQueryPageDefault = 1;
 
 export const ListBookingsQueryParams = zod.object({
-  status: zod
-    .enum(["pending", "confirmed", "cancelled", "completed", "checked_in"])
-    .optional(),
+  status: zod.coerce.string().optional(),
   page: zod.coerce.number().default(listBookingsQueryPageDefault),
 });
 
@@ -316,9 +275,6 @@ export const ListBookingsResponse = zod.object({
   totalPages: zod.number(),
 });
 
-/**
- * @summary Create a new booking
- */
 export const CreateBookingBody = zod.object({
   venueId: zod.number(),
   sport: zod.string(),
@@ -327,9 +283,6 @@ export const CreateBookingBody = zod.object({
   endTime: zod.string(),
 });
 
-/**
- * @summary Get booking details
- */
 export const GetBookingParams = zod.object({
   bookingId: zod.coerce.number(),
 });
@@ -362,9 +315,6 @@ export const GetBookingResponse = zod.object({
   createdAt: zod.date(),
 });
 
-/**
- * @summary Cancel a booking
- */
 export const CancelBookingParams = zod.object({
   bookingId: zod.coerce.number(),
 });
@@ -401,9 +351,6 @@ export const CancelBookingResponse = zod.object({
   createdAt: zod.date(),
 });
 
-/**
- * @summary Check in for a booking
- */
 export const CheckInBookingParams = zod.object({
   bookingId: zod.coerce.number(),
 });
@@ -440,9 +387,6 @@ export const CheckInBookingResponse = zod.object({
   createdAt: zod.date(),
 });
 
-/**
- * @summary Initiate payment for a booking
- */
 export const InitiatePaymentBody = zod.object({
   bookingId: zod.number(),
   paymentMethod: zod.enum(["card", "bank_transfer", "mobile_wallet"]),
@@ -457,9 +401,6 @@ export const InitiatePaymentResponse = zod.object({
   redirectUrl: zod.string().nullish(),
 });
 
-/**
- * @summary Confirm a payment
- */
 export const ConfirmPaymentBody = zod.object({
   paymentId: zod.string(),
   bookingId: zod.number(),
@@ -493,9 +434,6 @@ export const ConfirmPaymentResponse = zod.object({
   createdAt: zod.date(),
 });
 
-/**
- * @summary Get admin dashboard statistics
- */
 export const GetAdminStatsResponse = zod.object({
   totalRevenue: zod.number(),
   totalBookings: zod.number(),
@@ -549,9 +487,6 @@ export const GetAdminStatsResponse = zod.object({
   ),
 });
 
-/**
- * @summary List all bookings (admin only)
- */
 export const listAllBookingsQueryPageDefault = 1;
 
 export const ListAllBookingsQueryParams = zod.object({
@@ -595,9 +530,6 @@ export const ListAllBookingsResponse = zod.object({
   totalPages: zod.number(),
 });
 
-/**
- * @summary List all users (admin only)
- */
 export const listAllUsersQueryPageDefault = 1;
 
 export const ListAllUsersQueryParams = zod.object({
@@ -615,6 +547,609 @@ export const ListAllUsersResponse = zod.object({
       role: zod.enum(["player", "venue_manager", "admin"]),
       language: zod.enum(["en", "ur"]),
       avatarUrl: zod.string().nullish(),
+      createdAt: zod.date(),
+    }),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  totalPages: zod.number(),
+});
+
+export const listClubsQueryPageDefault = 1;
+
+export const ListClubsQueryParams = zod.object({
+  sport: zod.coerce.string().optional(),
+  city: zod.coerce.string().optional(),
+  search: zod.coerce.string().optional(),
+  page: zod.coerce.number().default(listClubsQueryPageDefault),
+});
+
+export const ListClubsResponse = zod.object({
+  clubs: zod.array(
+    zod.object({
+      id: zod.number(),
+      name: zod.string(),
+      description: zod.string().nullish(),
+      sport: zod.string(),
+      city: zod.string(),
+      logoUrl: zod.string().nullish(),
+      inviteCode: zod.string(),
+      ownerId: zod.number(),
+      memberCount: zod.number(),
+      isPublic: zod.boolean(),
+      createdAt: zod.date(),
+    }),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  totalPages: zod.number(),
+});
+
+export const CreateClubBody = zod.object({
+  name: zod.string(),
+  description: zod.string().optional(),
+  sport: zod.string(),
+  city: zod.string(),
+  logoUrl: zod.string().optional(),
+  isPublic: zod.boolean().optional(),
+});
+
+/**
+ * @summary Get clubs I belong to
+ */
+export const GetMyClubsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  sport: zod.string(),
+  city: zod.string(),
+  logoUrl: zod.string().nullish(),
+  inviteCode: zod.string(),
+  ownerId: zod.number(),
+  memberCount: zod.number(),
+  isPublic: zod.boolean(),
+  createdAt: zod.date(),
+});
+export const GetMyClubsResponse = zod.array(GetMyClubsResponseItem);
+
+export const JoinClubBody = zod.object({
+  inviteCode: zod.string(),
+});
+
+export const JoinClubResponse = zod.object({
+  message: zod.string(),
+});
+
+export const GetClubParams = zod.object({
+  clubId: zod.coerce.number(),
+});
+
+export const GetClubResponse = zod.object({
+  club: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    description: zod.string().nullish(),
+    sport: zod.string(),
+    city: zod.string(),
+    logoUrl: zod.string().nullish(),
+    inviteCode: zod.string(),
+    ownerId: zod.number(),
+    memberCount: zod.number(),
+    isPublic: zod.boolean(),
+    createdAt: zod.date(),
+  }),
+  members: zod.array(
+    zod.object({
+      id: zod.number(),
+      clubId: zod.number(),
+      userId: zod.number(),
+      userName: zod.string(),
+      userEmail: zod.string(),
+      role: zod.enum(["owner", "manager", "member"]),
+      joinedAt: zod.date(),
+    }),
+  ),
+  events: zod.array(
+    zod.object({
+      id: zod.number(),
+      clubId: zod.number(),
+      title: zod.string(),
+      description: zod.string().nullish(),
+      eventType: zod.enum(["practice", "match", "tournament", "other"]),
+      eventDate: zod.string(),
+      startTime: zod.string(),
+      endTime: zod.string(),
+      venueId: zod.number().nullish(),
+      venueName: zod.string().nullish(),
+      createdBy: zod.number(),
+      createdAt: zod.date(),
+    }),
+  ),
+  myRole: zod.string().nullish(),
+});
+
+export const UpdateClubParams = zod.object({
+  clubId: zod.coerce.number(),
+});
+
+export const UpdateClubBody = zod.object({
+  name: zod.string(),
+  description: zod.string().optional(),
+  sport: zod.string(),
+  city: zod.string(),
+  logoUrl: zod.string().optional(),
+  isPublic: zod.boolean().optional(),
+});
+
+export const UpdateClubResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  sport: zod.string(),
+  city: zod.string(),
+  logoUrl: zod.string().nullish(),
+  inviteCode: zod.string(),
+  ownerId: zod.number(),
+  memberCount: zod.number(),
+  isPublic: zod.boolean(),
+  createdAt: zod.date(),
+});
+
+export const DeleteClubParams = zod.object({
+  clubId: zod.coerce.number(),
+});
+
+export const DeleteClubResponse = zod.object({
+  message: zod.string(),
+});
+
+export const GetClubEventsParams = zod.object({
+  clubId: zod.coerce.number(),
+});
+
+export const GetClubEventsResponseItem = zod.object({
+  id: zod.number(),
+  clubId: zod.number(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  eventType: zod.enum(["practice", "match", "tournament", "other"]),
+  eventDate: zod.string(),
+  startTime: zod.string(),
+  endTime: zod.string(),
+  venueId: zod.number().nullish(),
+  venueName: zod.string().nullish(),
+  createdBy: zod.number(),
+  createdAt: zod.date(),
+});
+export const GetClubEventsResponse = zod.array(GetClubEventsResponseItem);
+
+export const CreateClubEventParams = zod.object({
+  clubId: zod.coerce.number(),
+});
+
+export const CreateClubEventBody = zod.object({
+  title: zod.string(),
+  description: zod.string().optional(),
+  eventType: zod.enum(["practice", "match", "tournament", "other"]),
+  eventDate: zod.string(),
+  startTime: zod.string(),
+  endTime: zod.string(),
+  venueId: zod.number().optional(),
+  venueName: zod.string().optional(),
+});
+
+export const LeaveClubParams = zod.object({
+  clubId: zod.coerce.number(),
+});
+
+export const LeaveClubResponse = zod.object({
+  message: zod.string(),
+});
+
+export const listTournamentsQueryPageDefault = 1;
+
+export const ListTournamentsQueryParams = zod.object({
+  sport: zod.coerce.string().optional(),
+  city: zod.coerce.string().optional(),
+  status: zod.coerce.string().optional(),
+  page: zod.coerce.number().default(listTournamentsQueryPageDefault),
+});
+
+export const ListTournamentsResponse = zod.object({
+  tournaments: zod.array(
+    zod.object({
+      id: zod.number(),
+      name: zod.string(),
+      description: zod.string().nullish(),
+      sport: zod.string(),
+      city: zod.string(),
+      venueId: zod.number().nullish(),
+      venueName: zod.string().nullish(),
+      organizerId: zod.number(),
+      maxTeams: zod.number(),
+      registeredTeams: zod.number(),
+      entryFee: zod.number(),
+      prizePool: zod.number(),
+      startDate: zod.string(),
+      endDate: zod.string(),
+      registrationDeadline: zod.string(),
+      status: zod.enum([
+        "draft",
+        "registration_open",
+        "in_progress",
+        "completed",
+        "cancelled",
+      ]),
+      rules: zod.string().nullish(),
+      isPublic: zod.boolean(),
+      createdAt: zod.date(),
+    }),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  totalPages: zod.number(),
+});
+
+export const CreateTournamentBody = zod.object({
+  name: zod.string(),
+  description: zod.string().optional(),
+  sport: zod.string(),
+  city: zod.string(),
+  venueId: zod.number().optional(),
+  venueName: zod.string().optional(),
+  maxTeams: zod.number().optional(),
+  entryFee: zod.number().optional(),
+  prizePool: zod.number().optional(),
+  startDate: zod.string(),
+  endDate: zod.string(),
+  registrationDeadline: zod.string(),
+  rules: zod.string().optional(),
+  isPublic: zod.boolean().optional(),
+});
+
+export const GetTournamentParams = zod.object({
+  tournamentId: zod.coerce.number(),
+});
+
+export const GetTournamentResponse = zod.object({
+  tournament: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    description: zod.string().nullish(),
+    sport: zod.string(),
+    city: zod.string(),
+    venueId: zod.number().nullish(),
+    venueName: zod.string().nullish(),
+    organizerId: zod.number(),
+    maxTeams: zod.number(),
+    registeredTeams: zod.number(),
+    entryFee: zod.number(),
+    prizePool: zod.number(),
+    startDate: zod.string(),
+    endDate: zod.string(),
+    registrationDeadline: zod.string(),
+    status: zod.enum([
+      "draft",
+      "registration_open",
+      "in_progress",
+      "completed",
+      "cancelled",
+    ]),
+    rules: zod.string().nullish(),
+    isPublic: zod.boolean(),
+    createdAt: zod.date(),
+  }),
+  teams: zod.array(
+    zod.object({
+      id: zod.number(),
+      tournamentId: zod.number(),
+      teamName: zod.string(),
+      captainId: zod.number(),
+      captainName: zod.string(),
+      clubId: zod.number().nullish(),
+      wins: zod.number(),
+      losses: zod.number(),
+      points: zod.number(),
+      registeredAt: zod.date(),
+    }),
+  ),
+  matches: zod.array(
+    zod.object({
+      id: zod.number(),
+      tournamentId: zod.number(),
+      round: zod.number(),
+      matchNumber: zod.number(),
+      team1Id: zod.number().nullish(),
+      team1Name: zod.string().nullish(),
+      team2Id: zod.number().nullish(),
+      team2Name: zod.string().nullish(),
+      winnerId: zod.number().nullish(),
+      winnerName: zod.string().nullish(),
+      team1Score: zod.number().nullish(),
+      team2Score: zod.number().nullish(),
+      scheduledDate: zod.string().nullish(),
+      scheduledTime: zod.string().nullish(),
+      venueId: zod.number().nullish(),
+      venueName: zod.string().nullish(),
+      status: zod.enum(["scheduled", "in_progress", "completed", "bye"]),
+      notes: zod.string().nullish(),
+      createdAt: zod.date(),
+    }),
+  ),
+  isRegistered: zod.boolean(),
+});
+
+export const UpdateTournamentStatusParams = zod.object({
+  tournamentId: zod.coerce.number(),
+});
+
+export const UpdateTournamentStatusBody = zod.object({
+  status: zod.enum([
+    "draft",
+    "registration_open",
+    "in_progress",
+    "completed",
+    "cancelled",
+  ]),
+});
+
+export const UpdateTournamentStatusResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  sport: zod.string(),
+  city: zod.string(),
+  venueId: zod.number().nullish(),
+  venueName: zod.string().nullish(),
+  organizerId: zod.number(),
+  maxTeams: zod.number(),
+  registeredTeams: zod.number(),
+  entryFee: zod.number(),
+  prizePool: zod.number(),
+  startDate: zod.string(),
+  endDate: zod.string(),
+  registrationDeadline: zod.string(),
+  status: zod.enum([
+    "draft",
+    "registration_open",
+    "in_progress",
+    "completed",
+    "cancelled",
+  ]),
+  rules: zod.string().nullish(),
+  isPublic: zod.boolean(),
+  createdAt: zod.date(),
+});
+
+export const RegisterForTournamentParams = zod.object({
+  tournamentId: zod.coerce.number(),
+});
+
+export const RegisterForTournamentBody = zod.object({
+  teamName: zod.string(),
+  clubId: zod.number().optional(),
+});
+
+export const GenerateBracketParams = zod.object({
+  tournamentId: zod.coerce.number(),
+});
+
+export const GenerateBracketResponseItem = zod.object({
+  id: zod.number(),
+  tournamentId: zod.number(),
+  round: zod.number(),
+  matchNumber: zod.number(),
+  team1Id: zod.number().nullish(),
+  team1Name: zod.string().nullish(),
+  team2Id: zod.number().nullish(),
+  team2Name: zod.string().nullish(),
+  winnerId: zod.number().nullish(),
+  winnerName: zod.string().nullish(),
+  team1Score: zod.number().nullish(),
+  team2Score: zod.number().nullish(),
+  scheduledDate: zod.string().nullish(),
+  scheduledTime: zod.string().nullish(),
+  venueId: zod.number().nullish(),
+  venueName: zod.string().nullish(),
+  status: zod.enum(["scheduled", "in_progress", "completed", "bye"]),
+  notes: zod.string().nullish(),
+  createdAt: zod.date(),
+});
+export const GenerateBracketResponse = zod.array(GenerateBracketResponseItem);
+
+export const UpdateMatchResultParams = zod.object({
+  tournamentId: zod.coerce.number(),
+  matchId: zod.coerce.number(),
+});
+
+export const UpdateMatchResultBody = zod.object({
+  team1Score: zod.number().optional(),
+  team2Score: zod.number().optional(),
+  winnerId: zod.number().optional(),
+  winnerName: zod.string().optional(),
+  status: zod.enum(["scheduled", "in_progress", "completed", "bye"]),
+  scheduledDate: zod.string().optional(),
+  scheduledTime: zod.string().optional(),
+});
+
+export const UpdateMatchResultResponse = zod.object({
+  id: zod.number(),
+  tournamentId: zod.number(),
+  round: zod.number(),
+  matchNumber: zod.number(),
+  team1Id: zod.number().nullish(),
+  team1Name: zod.string().nullish(),
+  team2Id: zod.number().nullish(),
+  team2Name: zod.string().nullish(),
+  winnerId: zod.number().nullish(),
+  winnerName: zod.string().nullish(),
+  team1Score: zod.number().nullish(),
+  team2Score: zod.number().nullish(),
+  scheduledDate: zod.string().nullish(),
+  scheduledTime: zod.string().nullish(),
+  venueId: zod.number().nullish(),
+  venueName: zod.string().nullish(),
+  status: zod.enum(["scheduled", "in_progress", "completed", "bye"]),
+  notes: zod.string().nullish(),
+  createdAt: zod.date(),
+});
+
+export const listCommunityMessagesQueryPageDefault = 1;
+
+export const ListCommunityMessagesQueryParams = zod.object({
+  page: zod.coerce.number().default(listCommunityMessagesQueryPageDefault),
+  clubId: zod.coerce.number().optional(),
+});
+
+export const ListCommunityMessagesResponse = zod.object({
+  messages: zod.array(
+    zod.object({
+      id: zod.number(),
+      type: zod.enum(["announcement", "chat"]),
+      content: zod.string(),
+      authorId: zod.number(),
+      authorName: zod.string(),
+      authorRole: zod.string(),
+      isPinned: zod.boolean(),
+      clubId: zod.number().nullish(),
+      createdAt: zod.date(),
+    }),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  totalPages: zod.number(),
+});
+
+export const PostCommunityMessageBody = zod.object({
+  content: zod.string(),
+  type: zod.enum(["announcement", "chat"]).optional(),
+  clubId: zod.number().optional(),
+});
+
+export const DeleteCommunityMessageParams = zod.object({
+  messageId: zod.coerce.number(),
+});
+
+export const DeleteCommunityMessageResponse = zod.object({
+  message: zod.string(),
+});
+
+export const PinCommunityMessageParams = zod.object({
+  messageId: zod.coerce.number(),
+});
+
+export const PinCommunityMessageResponse = zod.object({
+  id: zod.number(),
+  type: zod.enum(["announcement", "chat"]),
+  content: zod.string(),
+  authorId: zod.number(),
+  authorName: zod.string(),
+  authorRole: zod.string(),
+  isPinned: zod.boolean(),
+  clubId: zod.number().nullish(),
+  createdAt: zod.date(),
+});
+
+export const GetVenueManagerStatsResponse = zod.object({
+  totalVenues: zod.number(),
+  totalBookings: zod.number(),
+  totalRevenue: zod.number(),
+  pendingBookings: zod.number(),
+  confirmedBookings: zod.number(),
+  todayBookings: zod.number(),
+  recentBookings: zod.array(
+    zod.object({
+      id: zod.number(),
+      userId: zod.number(),
+      venueId: zod.number(),
+      venueName: zod.string(),
+      venueCity: zod.string(),
+      venueAddress: zod.string(),
+      venueImage: zod.string().nullish(),
+      sport: zod.string(),
+      bookingDate: zod.date(),
+      startTime: zod.string(),
+      endTime: zod.string(),
+      durationHours: zod.number(),
+      totalAmount: zod.number(),
+      status: zod.enum([
+        "pending",
+        "confirmed",
+        "cancelled",
+        "completed",
+        "checked_in",
+      ]),
+      paymentStatus: zod.enum(["unpaid", "paid", "refunded"]),
+      qrCode: zod.string().nullish(),
+      checkInTime: zod.date().nullish(),
+      cancellationReason: zod.string().nullish(),
+      createdAt: zod.date(),
+    }),
+  ),
+  revenueByMonth: zod.array(
+    zod.object({
+      month: zod.string(),
+      revenue: zod.number(),
+    }),
+  ),
+});
+
+export const GetMyVenuesResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  city: zod.string(),
+  address: zod.string(),
+  sports: zod.array(zod.string()),
+  amenities: zod.array(zod.string()),
+  pricePerHour: zod.number(),
+  imageUrl: zod.string().nullish(),
+  images: zod.array(zod.string()),
+  rating: zod.number().nullish(),
+  reviewCount: zod.number(),
+  isActive: zod.boolean(),
+  ownerId: zod.number().nullish(),
+  openTime: zod.string(),
+  closeTime: zod.string(),
+  createdAt: zod.date(),
+});
+export const GetMyVenuesResponse = zod.array(GetMyVenuesResponseItem);
+
+export const getVenueManagerBookingsQueryPageDefault = 1;
+
+export const GetVenueManagerBookingsQueryParams = zod.object({
+  venueId: zod.coerce.number().optional(),
+  status: zod.coerce.string().optional(),
+  page: zod.coerce.number().default(getVenueManagerBookingsQueryPageDefault),
+});
+
+export const GetVenueManagerBookingsResponse = zod.object({
+  bookings: zod.array(
+    zod.object({
+      id: zod.number(),
+      userId: zod.number(),
+      venueId: zod.number(),
+      venueName: zod.string(),
+      venueCity: zod.string(),
+      venueAddress: zod.string(),
+      venueImage: zod.string().nullish(),
+      sport: zod.string(),
+      bookingDate: zod.date(),
+      startTime: zod.string(),
+      endTime: zod.string(),
+      durationHours: zod.number(),
+      totalAmount: zod.number(),
+      status: zod.enum([
+        "pending",
+        "confirmed",
+        "cancelled",
+        "completed",
+        "checked_in",
+      ]),
+      paymentStatus: zod.enum(["unpaid", "paid", "refunded"]),
+      qrCode: zod.string().nullish(),
+      checkInTime: zod.date().nullish(),
+      cancellationReason: zod.string().nullish(),
       createdAt: zod.date(),
     }),
   ),

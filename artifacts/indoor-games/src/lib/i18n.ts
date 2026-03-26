@@ -31,6 +31,10 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.login": "Login",
     "nav.logout": "Logout",
     "nav.profile": "Profile",
+    "nav.clubs": "Clubs",
+    "nav.tournaments": "Tournaments",
+    "nav.community": "Community",
+    "nav.venue_portal": "My Portal",
     
     "hero.title": "Elevate Your Game",
     "hero.subtitle": "Book premier indoor sports venues instantly. Play harder, stress less.",
@@ -57,6 +61,26 @@ const translations: Record<Language, Record<string, string>> = {
     "admin.revenue": "Total Revenue",
     "admin.total_bookings": "Total Bookings",
     
+    "clubs.title": "Sports Clubs",
+    "clubs.create": "Create Club",
+    "clubs.join": "Join Club",
+    "clubs.members": "Members",
+    "clubs.events": "Events",
+    
+    "tournaments.title": "Tournaments",
+    "tournaments.create": "Create Tournament",
+    "tournaments.register": "Register Team",
+    "tournaments.bracket": "Bracket",
+    
+    "community.title": "Community",
+    "community.chat": "Community Chat",
+    "community.announcement": "Announcement",
+    
+    "venue_manager.dashboard": "My Dashboard",
+    "venue_manager.venues": "My Venues",
+    "venue_manager.bookings": "Venue Bookings",
+    "venue_manager.add_venue": "Add Venue",
+    
     "common.save": "Save Changes",
     "common.cancel": "Cancel",
     "common.delete": "Delete",
@@ -70,6 +94,10 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.login": "لاگ ان کریں",
     "nav.logout": "لاگ آؤٹ",
     "nav.profile": "پروفائل",
+    "nav.clubs": "کلبز",
+    "nav.tournaments": "ٹورنامنٹس",
+    "nav.community": "کمیونٹی",
+    "nav.venue_portal": "میرا پورٹل",
     
     "hero.title": "اپنے کھیل کو بہتر بنائیں",
     "hero.subtitle": "بہترین انڈور کھیلوں کے مقامات فوری بک کریں۔",
@@ -95,6 +123,26 @@ const translations: Record<Language, Record<string, string>> = {
     "admin.dashboard": "ڈیش بورڈ",
     "admin.revenue": "کل آمدنی",
     "admin.total_bookings": "کل بکنگز",
+    
+    "clubs.title": "کھیلوں کے کلبز",
+    "clubs.create": "کلب بنائیں",
+    "clubs.join": "کلب میں شامل ہوں",
+    "clubs.members": "اراکین",
+    "clubs.events": "تقریبات",
+    
+    "tournaments.title": "ٹورنامنٹس",
+    "tournaments.create": "ٹورنامنٹ بنائیں",
+    "tournaments.register": "ٹیم رجسٹر کریں",
+    "tournaments.bracket": "براکٹ",
+    
+    "community.title": "کمیونٹی",
+    "community.chat": "کمیونٹی چیٹ",
+    "community.announcement": "اعلان",
+    
+    "venue_manager.dashboard": "میرا ڈیش بورڈ",
+    "venue_manager.venues": "میرے مقامات",
+    "venue_manager.bookings": "بکنگز",
+    "venue_manager.add_venue": "مقام شامل کریں",
     
     "common.save": "تبدیلیاں محفوظ کریں",
     "common.cancel": "منسوخ کریں",

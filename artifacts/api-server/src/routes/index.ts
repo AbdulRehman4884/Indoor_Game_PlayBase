@@ -6,6 +6,10 @@ import venuesRouter from "./venues.js";
 import bookingsRouter from "./bookings.js";
 import paymentsRouter from "./payments.js";
 import adminRouter from "./admin.js";
+import clubsRouter from "./clubs.js";
+import tournamentsRouter from "./tournaments.js";
+import communityRouter from "./community.js";
+import venueManagerRouter from "./venue-manager.js";
 
 const router = Router();
 
@@ -16,5 +20,9 @@ router.use("/venues", venuesRouter);
 router.use("/bookings", bookingsRouter);
 router.use("/payments", paymentsRouter);
 router.use("/admin", adminRouter);
+router.use("/clubs", clubsRouter);
+router.use("/tournaments", tournamentsRouter);
+router.use("/community", communityRouter);
+router.use("/venue-manager", venueManagerRouter);
 
 export default router;

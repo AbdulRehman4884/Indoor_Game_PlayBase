@@ -3,11 +3,10 @@
  * Do not edit manually.
  * Api
  * Indoor Games Booking Platform API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
-import type { ListBookingsStatus } from "./listBookingsStatus";
 
 export type ListBookingsParams = {
-  status?: ListBookingsStatus;
+  status?: string;
   page?: number;
 };

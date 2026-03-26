@@ -1,28 +1,23 @@
 openapi: 3.1.0
 info:
   title: Api
-  version: 0.1.0
+  version: 0.2.0
   description: Indoor Games Booking Platform API
 servers:
   - url: /api
-    description: Base API path
 tags:
   - name: health
-    description: Health operations
   - name: auth
-    description: Authentication operations
   - name: venues
-    description: Venue catalog operations
   - name: bookings
-    description: Booking and scheduling operations
   - name: payments
-    description: Payment processing operations
   - name: checkin
-    description: Check-in operations
   - name: admin
-    description: Admin dashboard operations
   - name: sports
-    description: Sports categories
+  - name: clubs
+  - name: tournaments
+  - name: community
+  - name: venue-manager
 
 paths:
   /healthz:
@@ -42,7 +37,6 @@ paths:
     post:
       operationId: registerUser
       tags: [auth]
-      summary: Register a new user
       requestBody:
         required: true
         content:
@@ -51,23 +45,16 @@ paths:
               $ref: "#/components/schemas/RegisterRequest"
       responses:
         "201":
-          description: User created
+          description: Created
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/AuthResponse"
-        "400":
-          description: Validation error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
 
   /auth/login:
     post:
       operationId: loginUser
       tags: [auth]
-      summary: Login user
       requestBody:
         required: true
         content:
@@ -76,26 +63,19 @@ paths:
               $ref: "#/components/schemas/LoginRequest"
       responses:
         "200":
-          description: Login successful
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/AuthResponse"
-        "401":
-          description: Invalid credentials
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
 
   /auth/logout:
     post:
       operationId: logoutUser
       tags: [auth]
-      summary: Logout user
       responses:
         "200":
-          description: Logged out
+          description: OK
           content:
             application/json:
               schema:
@@ -105,24 +85,16 @@ paths:
     get:
       operationId: getCurrentUser
       tags: [auth]
-      summary: Get current user profile
       responses:
         "200":
-          description: Current user
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/User"
-        "401":
-          description: Not authenticated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
     patch:
       operationId: updateCurrentUser
       tags: [auth]
-      summary: Update current user profile
       requestBody:
         required: true
         content:
@@ -131,7 +103,7 @@ paths:
               $ref: "#/components/schemas/UpdateUserRequest"
       responses:
         "200":
-          description: Updated user
+          description: OK
           content:
             application/json:
               schema:
@@ -141,10 +113,9 @@ paths:
     get:
       operationId: listSports
       tags: [sports]
-      summary: List all sport categories
       responses:
         "200":
-          description: List of sports
+          description: OK
           content:
             application/json:
               schema:
@@ -156,47 +127,23 @@ paths:
     get:
       operationId: listVenues
       tags: [venues]
-      summary: List/search venues
       parameters:
-        - name: sport
-          in: query
-          schema:
-            type: string
-        - name: city
-          in: query
-          schema:
-            type: string
-        - name: date
-          in: query
-          schema:
-            type: string
-            format: date
-        - name: search
-          in: query
-          schema:
-            type: string
-        - name: page
-          in: query
-          schema:
-            type: integer
-            default: 1
-        - name: limit
-          in: query
-          schema:
-            type: integer
-            default: 12
+        - { name: sport, in: query, schema: { type: string } }
+        - { name: city, in: query, schema: { type: string } }
+        - { name: date, in: query, schema: { type: string, format: date } }
+        - { name: search, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 12 } }
       responses:
         "200":
-          description: List of venues
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/VenueListResponse"
-
     post:
       operationId: createVenue
       tags: [venues]
-      summary: Create a new venue (admin only)
       requestBody:
         required: true
         content:
@@ -205,7 +152,7 @@ paths:
               $ref: "#/components/schemas/CreateVenueRequest"
       responses:
         "201":
-          description: Venue created
+          description: Created
           content:
             application/json:
               schema:
@@ -215,37 +162,20 @@ paths:
     get:
       operationId: getVenue
       tags: [venues]
-      summary: Get venue details
       parameters:
-        - name: venueId
-          in: path
-          required: true
-          schema:
-            type: integer
+        - { name: venueId, in: path, required: true, schema: { type: integer } }
       responses:
         "200":
-          description: Venue details
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Venue"
-        "404":
-          description: Not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-
     put:
       operationId: updateVenue
       tags: [venues]
-      summary: Update venue (admin/owner only)
       parameters:
-        - name: venueId
-          in: path
-          required: true
-          schema:
-            type: integer
+        - { name: venueId, in: path, required: true, schema: { type: integer } }
       requestBody:
         required: true
         content:
@@ -254,25 +184,19 @@ paths:
               $ref: "#/components/schemas/CreateVenueRequest"
       responses:
         "200":
-          description: Updated venue
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Venue"
-
     delete:
       operationId: deleteVenue
       tags: [venues]
-      summary: Delete venue (admin only)
       parameters:
-        - name: venueId
-          in: path
-          required: true
-          schema:
-            type: integer
+        - { name: venueId, in: path, required: true, schema: { type: integer } }
       responses:
         "200":
-          description: Deleted
+          description: OK
           content:
             application/json:
               schema:
@@ -282,22 +206,12 @@ paths:
     get:
       operationId: getVenueAvailability
       tags: [venues]
-      summary: Get available time slots for a venue
       parameters:
-        - name: venueId
-          in: path
-          required: true
-          schema:
-            type: integer
-        - name: date
-          in: query
-          required: true
-          schema:
-            type: string
-            format: date
+        - { name: venueId, in: path, required: true, schema: { type: integer } }
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
       responses:
         "200":
-          description: Available time slots
+          description: OK
           content:
             application/json:
               schema:
@@ -309,30 +223,19 @@ paths:
     get:
       operationId: listBookings
       tags: [bookings]
-      summary: List user's bookings
       parameters:
-        - name: status
-          in: query
-          schema:
-            type: string
-            enum: [pending, confirmed, cancelled, completed, checked_in]
-        - name: page
-          in: query
-          schema:
-            type: integer
-            default: 1
+        - { name: status, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
       responses:
         "200":
-          description: List of bookings
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/BookingListResponse"
-
     post:
       operationId: createBooking
       tags: [bookings]
-      summary: Create a new booking
       requestBody:
         required: true
         content:
@@ -341,47 +244,30 @@ paths:
               $ref: "#/components/schemas/CreateBookingRequest"
       responses:
         "201":
-          description: Booking created
+          description: Created
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Booking"
-        "409":
-          description: Slot not available
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
 
   /bookings/{bookingId}:
     get:
       operationId: getBooking
       tags: [bookings]
-      summary: Get booking details
       parameters:
-        - name: bookingId
-          in: path
-          required: true
-          schema:
-            type: integer
+        - { name: bookingId, in: path, required: true, schema: { type: integer } }
       responses:
         "200":
-          description: Booking details
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Booking"
-
     patch:
       operationId: cancelBooking
       tags: [bookings]
-      summary: Cancel a booking
       parameters:
-        - name: bookingId
-          in: path
-          required: true
-          schema:
-            type: integer
+        - { name: bookingId, in: path, required: true, schema: { type: integer } }
       requestBody:
         required: true
         content:
@@ -390,7 +276,7 @@ paths:
               $ref: "#/components/schemas/CancelBookingRequest"
       responses:
         "200":
-          description: Booking cancelled
+          description: OK
           content:
             application/json:
               schema:
@@ -400,13 +286,8 @@ paths:
     post:
       operationId: checkInBooking
       tags: [checkin]
-      summary: Check in for a booking
       parameters:
-        - name: bookingId
-          in: path
-          required: true
-          schema:
-            type: integer
+        - { name: bookingId, in: path, required: true, schema: { type: integer } }
       requestBody:
         required: true
         content:
@@ -415,23 +296,16 @@ paths:
               $ref: "#/components/schemas/CheckInRequest"
       responses:
         "200":
-          description: Check-in successful
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Booking"
-        "400":
-          description: Invalid QR code or already checked in
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
 
   /payments/initiate:
     post:
       operationId: initiatePayment
       tags: [payments]
-      summary: Initiate payment for a booking
       requestBody:
         required: true
         content:
@@ -440,7 +314,7 @@ paths:
               $ref: "#/components/schemas/InitiatePaymentRequest"
       responses:
         "200":
-          description: Payment initiated
+          description: OK
           content:
             application/json:
               schema:
@@ -450,7 +324,6 @@ paths:
     post:
       operationId: confirmPayment
       tags: [payments]
-      summary: Confirm a payment
       requestBody:
         required: true
         content:
@@ -459,7 +332,7 @@ paths:
               $ref: "#/components/schemas/ConfirmPaymentRequest"
       responses:
         "200":
-          description: Payment confirmed
+          description: OK
           content:
             application/json:
               schema:
@@ -469,10 +342,9 @@ paths:
     get:
       operationId: getAdminStats
       tags: [admin]
-      summary: Get admin dashboard statistics
       responses:
         "200":
-          description: Dashboard stats
+          description: OK
           content:
             application/json:
               schema:
@@ -482,24 +354,13 @@ paths:
     get:
       operationId: listAllBookings
       tags: [admin]
-      summary: List all bookings (admin only)
       parameters:
-        - name: status
-          in: query
-          schema:
-            type: string
-        - name: venueId
-          in: query
-          schema:
-            type: integer
-        - name: page
-          in: query
-          schema:
-            type: integer
-            default: 1
+        - { name: status, in: query, schema: { type: string } }
+        - { name: venueId, in: query, schema: { type: integer } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
       responses:
         "200":
-          description: All bookings
+          description: OK
           content:
             application/json:
               schema:
@@ -509,24 +370,401 @@ paths:
     get:
       operationId: listAllUsers
       tags: [admin]
-      summary: List all users (admin only)
       parameters:
-        - name: page
-          in: query
-          schema:
-            type: integer
-            default: 1
-        - name: search
-          in: query
-          schema:
-            type: string
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: search, in: query, schema: { type: string } }
       responses:
         "200":
-          description: All users
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/UserListResponse"
+
+  # ===== CLUBS =====
+  /clubs:
+    get:
+      operationId: listClubs
+      tags: [clubs]
+      parameters:
+        - { name: sport, in: query, schema: { type: string } }
+        - { name: city, in: query, schema: { type: string } }
+        - { name: search, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClubListResponse"
+    post:
+      operationId: createClub
+      tags: [clubs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateClubRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Club"
+
+  /clubs/my:
+    get:
+      operationId: getMyClubs
+      tags: [clubs]
+      summary: Get clubs I belong to
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Club"
+
+  /clubs/join:
+    post:
+      operationId: joinClub
+      tags: [clubs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinClubRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /clubs/{clubId}:
+    get:
+      operationId: getClub
+      tags: [clubs]
+      parameters:
+        - { name: clubId, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClubDetail"
+    put:
+      operationId: updateClub
+      tags: [clubs]
+      parameters:
+        - { name: clubId, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateClubRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Club"
+    delete:
+      operationId: deleteClub
+      tags: [clubs]
+      parameters:
+        - { name: clubId, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /clubs/{clubId}/events:
+    get:
+      operationId: getClubEvents
+      tags: [clubs]
+      parameters:
+        - { name: clubId, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClubEvent"
+    post:
+      operationId: createClubEvent
+      tags: [clubs]
+      parameters:
+        - { name: clubId, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateClubEventRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClubEvent"
+
+  /clubs/{clubId}/leave:
+    post:
+      operationId: leaveClub
+      tags: [clubs]
+      parameters:
+        - { name: clubId, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ===== TOURNAMENTS =====
+  /tournaments:
+    get:
+      operationId: listTournaments
+      tags: [tournaments]
+      parameters:
+        - { name: sport, in: query, schema: { type: string } }
+        - { name: city, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TournamentListResponse"
+    post:
+      operationId: createTournament
+      tags: [tournaments]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTournamentRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tournament"
+
+  /tournaments/{tournamentId}:
+    get:
+      operationId: getTournament
+      tags: [tournaments]
+      parameters:
+        - { name: tournamentId, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TournamentDetail"
+    patch:
+      operationId: updateTournamentStatus
+      tags: [tournaments]
+      parameters:
+        - { name: tournamentId, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTournamentStatusRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tournament"
+
+  /tournaments/{tournamentId}/register:
+    post:
+      operationId: registerForTournament
+      tags: [tournaments]
+      parameters:
+        - { name: tournamentId, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterTeamRequest"
+      responses:
+        "201":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TournamentTeam"
+
+  /tournaments/{tournamentId}/bracket:
+    post:
+      operationId: generateBracket
+      tags: [tournaments]
+      parameters:
+        - { name: tournamentId, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TournamentMatch"
+
+  /tournaments/{tournamentId}/matches/{matchId}:
+    patch:
+      operationId: updateMatchResult
+      tags: [tournaments]
+      parameters:
+        - { name: tournamentId, in: path, required: true, schema: { type: integer } }
+        - { name: matchId, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMatchResultRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TournamentMatch"
+
+  # ===== COMMUNITY =====
+  /community/messages:
+    get:
+      operationId: listCommunityMessages
+      tags: [community]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: clubId, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageListResponse"
+    post:
+      operationId: postCommunityMessage
+      tags: [community]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostMessageRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityMessage"
+
+  /community/messages/{messageId}:
+    delete:
+      operationId: deleteCommunityMessage
+      tags: [community]
+      parameters:
+        - { name: messageId, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /community/messages/{messageId}/pin:
+    patch:
+      operationId: pinCommunityMessage
+      tags: [community]
+      parameters:
+        - { name: messageId, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommunityMessage"
+
+  # ===== VENUE MANAGER PORTAL =====
+  /venue-manager/stats:
+    get:
+      operationId: getVenueManagerStats
+      tags: [venue-manager]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VenueManagerStats"
+
+  /venue-manager/venues:
+    get:
+      operationId: getMyVenues
+      tags: [venue-manager]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Venue"
+
+  /venue-manager/bookings:
+    get:
+      operationId: getVenueManagerBookings
+      tags: [venue-manager]
+      parameters:
+        - { name: venueId, in: query, schema: { type: integer } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingListResponse"
 
 components:
   schemas:
@@ -535,40 +773,28 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
     ErrorResponse:
       type: object
       properties:
-        error:
-          type: string
-        message:
-          type: string
-      required:
-        - error
+        error: { type: string }
+        message: { type: string }
+      required: [error]
 
     MessageResponse:
       type: object
       properties:
-        message:
-          type: string
-      required:
-        - message
+        message: { type: string }
+      required: [message]
 
     RegisterRequest:
       type: object
       properties:
-        name:
-          type: string
-        email:
-          type: string
-          format: email
-        phone:
-          type: string
-        password:
-          type: string
-          minLength: 6
+        name: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        password: { type: string, minLength: 6 }
         role:
           type: string
           enum: [player, venue_manager, admin]
@@ -577,78 +803,49 @@ components:
           type: string
           enum: [en, ur]
           default: en
-      required:
-        - name
-        - email
-        - password
+      required: [name, email, password]
 
     LoginRequest:
       type: object
       properties:
-        email:
-          type: string
-          format: email
-        password:
-          type: string
-      required:
-        - email
-        - password
+        email: { type: string, format: email }
+        password: { type: string }
+      required: [email, password]
 
     AuthResponse:
       type: object
       properties:
         user:
           $ref: "#/components/schemas/User"
-        token:
-          type: string
-      required:
-        - user
-        - token
+        token: { type: string }
+      required: [user, token]
 
     User:
       type: object
       properties:
-        id:
-          type: integer
-        name:
-          type: string
-        email:
-          type: string
-        phone:
-          type: string
-          nullable: true
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        phone: { type: string, nullable: true }
         role:
           type: string
           enum: [player, venue_manager, admin]
         language:
           type: string
           enum: [en, ur]
-        avatarUrl:
-          type: string
-          nullable: true
-        createdAt:
-          type: string
-          format: date-time
-      required:
-        - id
-        - name
-        - email
-        - role
-        - language
-        - createdAt
+        avatarUrl: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+      required: [id, name, email, role, language, createdAt]
 
     UpdateUserRequest:
       type: object
       properties:
-        name:
-          type: string
-        phone:
-          type: string
+        name: { type: string }
+        phone: { type: string }
         language:
           type: string
           enum: [en, ur]
-        avatarUrl:
-          type: string
+        avatarUrl: { type: string }
 
     UserListResponse:
       type: object
@@ -657,97 +854,47 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/User"
-        total:
-          type: integer
-        page:
-          type: integer
-        totalPages:
-          type: integer
-      required:
-        - users
-        - total
-        - page
-        - totalPages
+        total: { type: integer }
+        page: { type: integer }
+        totalPages: { type: integer }
+      required: [users, total, page, totalPages]
 
     Sport:
       type: object
       properties:
-        id:
-          type: integer
-        name:
-          type: string
-        nameUr:
-          type: string
-        icon:
-          type: string
-      required:
-        - id
-        - name
-        - nameUr
-        - icon
+        id: { type: integer }
+        name: { type: string }
+        nameUr: { type: string }
+        icon: { type: string }
+      required: [id, name, nameUr, icon]
 
     Venue:
       type: object
       properties:
-        id:
-          type: integer
-        name:
-          type: string
-        description:
-          type: string
-          nullable: true
-        city:
-          type: string
-        address:
-          type: string
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        city: { type: string }
+        address: { type: string }
         sports:
           type: array
-          items:
-            type: string
+          items: { type: string }
         amenities:
           type: array
-          items:
-            type: string
-        pricePerHour:
-          type: number
-        imageUrl:
-          type: string
-          nullable: true
+          items: { type: string }
+        pricePerHour: { type: number }
+        imageUrl: { type: string, nullable: true }
         images:
           type: array
-          items:
-            type: string
-        rating:
-          type: number
-          nullable: true
-        reviewCount:
-          type: integer
-        isActive:
-          type: boolean
-        ownerId:
-          type: integer
-          nullable: true
-        openTime:
-          type: string
-        closeTime:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
-      required:
-        - id
-        - name
-        - city
-        - address
-        - sports
-        - amenities
-        - pricePerHour
-        - images
-        - reviewCount
-        - isActive
-        - openTime
-        - closeTime
-        - createdAt
+          items: { type: string }
+        rating: { type: number, nullable: true }
+        reviewCount: { type: integer }
+        isActive: { type: boolean }
+        ownerId: { type: integer, nullable: true }
+        openTime: { type: string }
+        closeTime: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, name, city, address, sports, amenities, pricePerHour, images, reviewCount, isActive, openTime, closeTime, createdAt]
 
     VenueListResponse:
       type: object
@@ -756,141 +903,70 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Venue"
-        total:
-          type: integer
-        page:
-          type: integer
-        totalPages:
-          type: integer
-      required:
-        - venues
-        - total
-        - page
-        - totalPages
+        total: { type: integer }
+        page: { type: integer }
+        totalPages: { type: integer }
+      required: [venues, total, page, totalPages]
 
     CreateVenueRequest:
       type: object
       properties:
-        name:
-          type: string
-        description:
-          type: string
-        city:
-          type: string
-        address:
-          type: string
+        name: { type: string }
+        description: { type: string }
+        city: { type: string }
+        address: { type: string }
         sports:
           type: array
-          items:
-            type: string
+          items: { type: string }
         amenities:
           type: array
-          items:
-            type: string
-        pricePerHour:
-          type: number
-        imageUrl:
-          type: string
+          items: { type: string }
+        pricePerHour: { type: number }
+        imageUrl: { type: string }
         images:
           type: array
-          items:
-            type: string
-        openTime:
-          type: string
-        closeTime:
-          type: string
-        isActive:
-          type: boolean
-      required:
-        - name
-        - city
-        - address
-        - sports
-        - pricePerHour
+          items: { type: string }
+        openTime: { type: string }
+        closeTime: { type: string }
+        isActive: { type: boolean }
+      required: [name, city, address, sports, pricePerHour]
 
     TimeSlot:
       type: object
       properties:
-        startTime:
-          type: string
-        endTime:
-          type: string
-        isAvailable:
-          type: boolean
-        price:
-          type: number
-      required:
-        - startTime
-        - endTime
-        - isAvailable
-        - price
+        startTime: { type: string }
+        endTime: { type: string }
+        isAvailable: { type: boolean }
+        price: { type: number }
+      required: [startTime, endTime, isAvailable, price]
 
     Booking:
       type: object
       properties:
-        id:
-          type: integer
-        userId:
-          type: integer
-        venueId:
-          type: integer
-        venueName:
-          type: string
-        venueCity:
-          type: string
-        venueAddress:
-          type: string
-        venueImage:
-          type: string
-          nullable: true
-        sport:
-          type: string
-        bookingDate:
-          type: string
-          format: date
-        startTime:
-          type: string
-        endTime:
-          type: string
-        durationHours:
-          type: number
-        totalAmount:
-          type: number
+        id: { type: integer }
+        userId: { type: integer }
+        venueId: { type: integer }
+        venueName: { type: string }
+        venueCity: { type: string }
+        venueAddress: { type: string }
+        venueImage: { type: string, nullable: true }
+        sport: { type: string }
+        bookingDate: { type: string, format: date }
+        startTime: { type: string }
+        endTime: { type: string }
+        durationHours: { type: number }
+        totalAmount: { type: number }
         status:
           type: string
           enum: [pending, confirmed, cancelled, completed, checked_in]
         paymentStatus:
           type: string
           enum: [unpaid, paid, refunded]
-        qrCode:
-          type: string
-          nullable: true
-        checkInTime:
-          type: string
-          format: date-time
-          nullable: true
-        cancellationReason:
-          type: string
-          nullable: true
-        createdAt:
-          type: string
-          format: date-time
-      required:
-        - id
-        - userId
-        - venueId
-        - venueName
-        - venueCity
-        - venueAddress
-        - sport
-        - bookingDate
-        - startTime
-        - endTime
-        - durationHours
-        - totalAmount
-        - status
-        - paymentStatus
-        - createdAt
+        qrCode: { type: string, nullable: true }
+        checkInTime: { type: string, format: date-time, nullable: true }
+        cancellationReason: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+      required: [id, userId, venueId, venueName, venueCity, venueAddress, sport, bookingDate, startTime, endTime, durationHours, totalAmount, status, paymentStatus, createdAt]
 
     BookingListResponse:
       type: object
@@ -899,118 +975,70 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Booking"
-        total:
-          type: integer
-        page:
-          type: integer
-        totalPages:
-          type: integer
-      required:
-        - bookings
-        - total
-        - page
-        - totalPages
+        total: { type: integer }
+        page: { type: integer }
+        totalPages: { type: integer }
+      required: [bookings, total, page, totalPages]
 
     CreateBookingRequest:
       type: object
       properties:
-        venueId:
-          type: integer
-        sport:
-          type: string
-        bookingDate:
-          type: string
-          format: date
-        startTime:
-          type: string
-        endTime:
-          type: string
-      required:
-        - venueId
-        - sport
-        - bookingDate
-        - startTime
-        - endTime
+        venueId: { type: integer }
+        sport: { type: string }
+        bookingDate: { type: string, format: date }
+        startTime: { type: string }
+        endTime: { type: string }
+      required: [venueId, sport, bookingDate, startTime, endTime]
 
     CancelBookingRequest:
       type: object
       properties:
-        reason:
-          type: string
-      required:
-        - reason
+        reason: { type: string }
+      required: [reason]
 
     CheckInRequest:
       type: object
       properties:
-        qrCode:
-          type: string
-      required:
-        - qrCode
+        qrCode: { type: string }
+      required: [qrCode]
 
     InitiatePaymentRequest:
       type: object
       properties:
-        bookingId:
-          type: integer
+        bookingId: { type: integer }
         paymentMethod:
           type: string
           enum: [card, bank_transfer, mobile_wallet]
-      required:
-        - bookingId
-        - paymentMethod
+      required: [bookingId, paymentMethod]
 
     PaymentResponse:
       type: object
       properties:
-        paymentId:
-          type: string
-        bookingId:
-          type: integer
-        amount:
-          type: number
-        currency:
-          type: string
-        status:
-          type: string
-        redirectUrl:
-          type: string
-          nullable: true
-      required:
-        - paymentId
-        - bookingId
-        - amount
-        - currency
-        - status
+        paymentId: { type: string }
+        bookingId: { type: integer }
+        amount: { type: number }
+        currency: { type: string }
+        status: { type: string }
+        redirectUrl: { type: string, nullable: true }
+      required: [paymentId, bookingId, amount, currency, status]
 
     ConfirmPaymentRequest:
       type: object
       properties:
-        paymentId:
-          type: string
-        bookingId:
-          type: integer
-      required:
-        - paymentId
-        - bookingId
+        paymentId: { type: string }
+        bookingId: { type: integer }
+      required: [paymentId, bookingId]
 
     AdminStats:
       type: object
       properties:
-        totalRevenue:
-          type: number
-        totalBookings:
-          type: integer
-        totalVenues:
-          type: integer
-        totalUsers:
-          type: integer
-        pendingBookings:
-          type: integer
-        confirmedBookings:
-          type: integer
-        cancelledBookings:
-          type: integer
+        totalRevenue: { type: number }
+        totalBookings: { type: integer }
+        totalVenues: { type: integer }
+        totalUsers: { type: integer }
+        pendingBookings: { type: integer }
+        confirmedBookings: { type: integer }
+        cancelledBookings: { type: integer }
         recentBookings:
           type: array
           items:
@@ -1020,39 +1048,336 @@ components:
           items:
             type: object
             properties:
-              month:
-                type: string
-              revenue:
-                type: number
-            required:
-              - month
-              - revenue
+              month: { type: string }
+              revenue: { type: number }
+            required: [month, revenue]
         topVenues:
           type: array
           items:
             type: object
             properties:
-              id:
-                type: integer
-              name:
-                type: string
-              bookings:
-                type: integer
-              revenue:
-                type: number
-            required:
-              - id
-              - name
-              - bookings
-              - revenue
-      required:
-        - totalRevenue
-        - totalBookings
-        - totalVenues
-        - totalUsers
-        - pendingBookings
-        - confirmedBookings
-        - cancelledBookings
-        - recentBookings
-        - revenueByMonth
-        - topVenues
+              id: { type: integer }
+              name: { type: string }
+              bookings: { type: integer }
+              revenue: { type: number }
+            required: [id, name, bookings, revenue]
+      required: [totalRevenue, totalBookings, totalVenues, totalUsers, pendingBookings, confirmedBookings, cancelledBookings, recentBookings, revenueByMonth, topVenues]
+
+    # CLUBS
+    Club:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        sport: { type: string }
+        city: { type: string }
+        logoUrl: { type: string, nullable: true }
+        inviteCode: { type: string }
+        ownerId: { type: integer }
+        memberCount: { type: integer }
+        isPublic: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      required: [id, name, sport, city, inviteCode, ownerId, memberCount, isPublic, createdAt]
+
+    ClubMember:
+      type: object
+      properties:
+        id: { type: integer }
+        clubId: { type: integer }
+        userId: { type: integer }
+        userName: { type: string }
+        userEmail: { type: string }
+        role:
+          type: string
+          enum: [owner, manager, member]
+        joinedAt: { type: string, format: date-time }
+      required: [id, clubId, userId, userName, userEmail, role, joinedAt]
+
+    ClubEvent:
+      type: object
+      properties:
+        id: { type: integer }
+        clubId: { type: integer }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        eventType:
+          type: string
+          enum: [practice, match, tournament, other]
+        eventDate: { type: string }
+        startTime: { type: string }
+        endTime: { type: string }
+        venueId: { type: integer, nullable: true }
+        venueName: { type: string, nullable: true }
+        createdBy: { type: integer }
+        createdAt: { type: string, format: date-time }
+      required: [id, clubId, title, eventType, eventDate, startTime, endTime, createdBy, createdAt]
+
+    ClubDetail:
+      type: object
+      properties:
+        club:
+          $ref: "#/components/schemas/Club"
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClubMember"
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClubEvent"
+        myRole:
+          type: string
+          nullable: true
+      required: [club, members, events]
+
+    ClubListResponse:
+      type: object
+      properties:
+        clubs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Club"
+        total: { type: integer }
+        page: { type: integer }
+        totalPages: { type: integer }
+      required: [clubs, total, page, totalPages]
+
+    CreateClubRequest:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        sport: { type: string }
+        city: { type: string }
+        logoUrl: { type: string }
+        isPublic: { type: boolean }
+      required: [name, sport, city]
+
+    JoinClubRequest:
+      type: object
+      properties:
+        inviteCode: { type: string }
+      required: [inviteCode]
+
+    CreateClubEventRequest:
+      type: object
+      properties:
+        title: { type: string }
+        description: { type: string }
+        eventType:
+          type: string
+          enum: [practice, match, tournament, other]
+        eventDate: { type: string }
+        startTime: { type: string }
+        endTime: { type: string }
+        venueId: { type: integer }
+        venueName: { type: string }
+      required: [title, eventType, eventDate, startTime, endTime]
+
+    # TOURNAMENTS
+    Tournament:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        sport: { type: string }
+        city: { type: string }
+        venueId: { type: integer, nullable: true }
+        venueName: { type: string, nullable: true }
+        organizerId: { type: integer }
+        maxTeams: { type: integer }
+        registeredTeams: { type: integer }
+        entryFee: { type: number }
+        prizePool: { type: number }
+        startDate: { type: string }
+        endDate: { type: string }
+        registrationDeadline: { type: string }
+        status:
+          type: string
+          enum: [draft, registration_open, in_progress, completed, cancelled]
+        rules: { type: string, nullable: true }
+        isPublic: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      required: [id, name, sport, city, organizerId, maxTeams, registeredTeams, entryFee, prizePool, startDate, endDate, registrationDeadline, status, isPublic, createdAt]
+
+    TournamentTeam:
+      type: object
+      properties:
+        id: { type: integer }
+        tournamentId: { type: integer }
+        teamName: { type: string }
+        captainId: { type: integer }
+        captainName: { type: string }
+        clubId: { type: integer, nullable: true }
+        wins: { type: integer }
+        losses: { type: integer }
+        points: { type: integer }
+        registeredAt: { type: string, format: date-time }
+      required: [id, tournamentId, teamName, captainId, captainName, wins, losses, points, registeredAt]
+
+    TournamentMatch:
+      type: object
+      properties:
+        id: { type: integer }
+        tournamentId: { type: integer }
+        round: { type: integer }
+        matchNumber: { type: integer }
+        team1Id: { type: integer, nullable: true }
+        team1Name: { type: string, nullable: true }
+        team2Id: { type: integer, nullable: true }
+        team2Name: { type: string, nullable: true }
+        winnerId: { type: integer, nullable: true }
+        winnerName: { type: string, nullable: true }
+        team1Score: { type: integer, nullable: true }
+        team2Score: { type: integer, nullable: true }
+        scheduledDate: { type: string, nullable: true }
+        scheduledTime: { type: string, nullable: true }
+        venueId: { type: integer, nullable: true }
+        venueName: { type: string, nullable: true }
+        status:
+          type: string
+          enum: [scheduled, in_progress, completed, bye]
+        notes: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+      required: [id, tournamentId, round, matchNumber, status, createdAt]
+
+    TournamentDetail:
+      type: object
+      properties:
+        tournament:
+          $ref: "#/components/schemas/Tournament"
+        teams:
+          type: array
+          items:
+            $ref: "#/components/schemas/TournamentTeam"
+        matches:
+          type: array
+          items:
+            $ref: "#/components/schemas/TournamentMatch"
+        isRegistered: { type: boolean }
+      required: [tournament, teams, matches, isRegistered]
+
+    TournamentListResponse:
+      type: object
+      properties:
+        tournaments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tournament"
+        total: { type: integer }
+        page: { type: integer }
+        totalPages: { type: integer }
+      required: [tournaments, total, page, totalPages]
+
+    CreateTournamentRequest:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        sport: { type: string }
+        city: { type: string }
+        venueId: { type: integer }
+        venueName: { type: string }
+        maxTeams: { type: integer }
+        entryFee: { type: number }
+        prizePool: { type: number }
+        startDate: { type: string }
+        endDate: { type: string }
+        registrationDeadline: { type: string }
+        rules: { type: string }
+        isPublic: { type: boolean }
+      required: [name, sport, city, startDate, endDate, registrationDeadline]
+
+    UpdateTournamentStatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [draft, registration_open, in_progress, completed, cancelled]
+      required: [status]
+
+    RegisterTeamRequest:
+      type: object
+      properties:
+        teamName: { type: string }
+        clubId: { type: integer }
+      required: [teamName]
+
+    UpdateMatchResultRequest:
+      type: object
+      properties:
+        team1Score: { type: integer }
+        team2Score: { type: integer }
+        winnerId: { type: integer }
+        winnerName: { type: string }
+        status:
+          type: string
+          enum: [scheduled, in_progress, completed, bye]
+        scheduledDate: { type: string }
+        scheduledTime: { type: string }
+      required: [status]
+
+    # COMMUNITY
+    CommunityMessage:
+      type: object
+      properties:
+        id: { type: integer }
+        type:
+          type: string
+          enum: [announcement, chat]
+        content: { type: string }
+        authorId: { type: integer }
+        authorName: { type: string }
+        authorRole: { type: string }
+        isPinned: { type: boolean }
+        clubId: { type: integer, nullable: true }
+        createdAt: { type: string, format: date-time }
+      required: [id, type, content, authorId, authorName, authorRole, isPinned, createdAt]
+
+    MessageListResponse:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/CommunityMessage"
+        total: { type: integer }
+        page: { type: integer }
+        totalPages: { type: integer }
+      required: [messages, total, page, totalPages]
+
+    PostMessageRequest:
+      type: object
+      properties:
+        content: { type: string }
+        type:
+          type: string
+          enum: [announcement, chat]
+        clubId: { type: integer }
+      required: [content]
+
+    # VENUE MANAGER
+    VenueManagerStats:
+      type: object
+      properties:
+        totalVenues: { type: integer }
+        totalBookings: { type: integer }
+        totalRevenue: { type: number }
+        pendingBookings: { type: integer }
+        confirmedBookings: { type: integer }
+        todayBookings: { type: integer }
+        recentBookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+        revenueByMonth:
+          type: array
+          items:
+            type: object
+            properties:
+              month: { type: string }
+              revenue: { type: number }
+            required: [month, revenue]
+      required: [totalVenues, totalBookings, totalRevenue, pendingBookings, confirmedBookings, todayBookings, recentBookings, revenueByMonth]

@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Indoor Games Booking Platform API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
@@ -23,28 +23,51 @@ import type {
   BookingListResponse,
   CancelBookingRequest,
   CheckInRequest,
+  Club,
+  ClubDetail,
+  ClubEvent,
+  ClubListResponse,
+  CommunityMessage,
   ConfirmPaymentRequest,
   CreateBookingRequest,
+  CreateClubEventRequest,
+  CreateClubRequest,
+  CreateTournamentRequest,
   CreateVenueRequest,
-  ErrorResponse,
   GetVenueAvailabilityParams,
+  GetVenueManagerBookingsParams,
   HealthStatus,
   InitiatePaymentRequest,
+  JoinClubRequest,
   ListAllBookingsParams,
   ListAllUsersParams,
   ListBookingsParams,
+  ListClubsParams,
+  ListCommunityMessagesParams,
+  ListTournamentsParams,
   ListVenuesParams,
   LoginRequest,
+  MessageListResponse,
   MessageResponse,
   PaymentResponse,
+  PostMessageRequest,
   RegisterRequest,
+  RegisterTeamRequest,
   Sport,
   TimeSlot,
+  Tournament,
+  TournamentDetail,
+  TournamentListResponse,
+  TournamentMatch,
+  TournamentTeam,
+  UpdateMatchResultRequest,
+  UpdateTournamentStatusRequest,
   UpdateUserRequest,
   User,
   UserListResponse,
   Venue,
   VenueListResponse,
+  VenueManagerStats,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -131,9 +154,6 @@ export function useHealthCheck<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Register a new user
- */
 export const getRegisterUserUrl = () => {
   return `/api/auth/register`;
 };
@@ -151,7 +171,7 @@ export const registerUser = async (
 };
 
 export const getRegisterUserMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -192,13 +212,10 @@ export type RegisterUserMutationResult = NonNullable<
   Awaited<ReturnType<typeof registerUser>>
 >;
 export type RegisterUserMutationBody = BodyType<RegisterRequest>;
-export type RegisterUserMutationError = ErrorType<ErrorResponse>;
+export type RegisterUserMutationError = ErrorType<unknown>;
 
-/**
- * @summary Register a new user
- */
 export const useRegisterUser = <
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -217,9 +234,6 @@ export const useRegisterUser = <
   return useMutation(getRegisterUserMutationOptions(options));
 };
 
-/**
- * @summary Login user
- */
 export const getLoginUserUrl = () => {
   return `/api/auth/login`;
 };
@@ -237,7 +251,7 @@ export const loginUser = async (
 };
 
 export const getLoginUserMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -278,13 +292,10 @@ export type LoginUserMutationResult = NonNullable<
   Awaited<ReturnType<typeof loginUser>>
 >;
 export type LoginUserMutationBody = BodyType<LoginRequest>;
-export type LoginUserMutationError = ErrorType<ErrorResponse>;
+export type LoginUserMutationError = ErrorType<unknown>;
 
-/**
- * @summary Login user
- */
 export const useLoginUser = <
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -303,9 +314,6 @@ export const useLoginUser = <
   return useMutation(getLoginUserMutationOptions(options));
 };
 
-/**
- * @summary Logout user
- */
 export const getLogoutUserUrl = () => {
   return `/api/auth/logout`;
 };
@@ -361,9 +369,6 @@ export type LogoutUserMutationResult = NonNullable<
 
 export type LogoutUserMutationError = ErrorType<unknown>;
 
-/**
- * @summary Logout user
- */
 export const useLogoutUser = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -384,9 +389,6 @@ export const useLogoutUser = <
   return useMutation(getLogoutUserMutationOptions(options));
 };
 
-/**
- * @summary Get current user profile
- */
 export const getGetCurrentUserUrl = () => {
   return `/api/auth/me`;
 };
@@ -404,7 +406,7 @@ export const getGetCurrentUserQueryKey = () => {
 
 export const getGetCurrentUserQueryOptions = <
   TData = Awaited<ReturnType<typeof getCurrentUser>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<unknown>,
 >(options?: {
   query?: UseQueryOptions<
     Awaited<ReturnType<typeof getCurrentUser>>,
@@ -431,15 +433,11 @@ export const getGetCurrentUserQueryOptions = <
 export type GetCurrentUserQueryResult = NonNullable<
   Awaited<ReturnType<typeof getCurrentUser>>
 >;
-export type GetCurrentUserQueryError = ErrorType<ErrorResponse>;
-
-/**
- * @summary Get current user profile
- */
+export type GetCurrentUserQueryError = ErrorType<unknown>;
 
 export function useGetCurrentUser<
   TData = Awaited<ReturnType<typeof getCurrentUser>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<unknown>,
 >(options?: {
   query?: UseQueryOptions<
     Awaited<ReturnType<typeof getCurrentUser>>,
@@ -457,9 +455,6 @@ export function useGetCurrentUser<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Update current user profile
- */
 export const getUpdateCurrentUserUrl = () => {
   return `/api/auth/me`;
 };
@@ -520,9 +515,6 @@ export type UpdateCurrentUserMutationResult = NonNullable<
 export type UpdateCurrentUserMutationBody = BodyType<UpdateUserRequest>;
 export type UpdateCurrentUserMutationError = ErrorType<unknown>;
 
-/**
- * @summary Update current user profile
- */
 export const useUpdateCurrentUser = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -543,9 +535,6 @@ export const useUpdateCurrentUser = <
   return useMutation(getUpdateCurrentUserMutationOptions(options));
 };
 
-/**
- * @summary List all sport categories
- */
 export const getListSportsUrl = () => {
   return `/api/sports`;
 };
@@ -592,10 +581,6 @@ export type ListSportsQueryResult = NonNullable<
 >;
 export type ListSportsQueryError = ErrorType<unknown>;
 
-/**
- * @summary List all sport categories
- */
-
 export function useListSports<
   TData = Awaited<ReturnType<typeof listSports>>,
   TError = ErrorType<unknown>,
@@ -616,9 +601,6 @@ export function useListSports<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary List/search venues
- */
 export const getListVenuesUrl = (params?: ListVenuesParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -683,10 +665,6 @@ export type ListVenuesQueryResult = NonNullable<
 >;
 export type ListVenuesQueryError = ErrorType<unknown>;
 
-/**
- * @summary List/search venues
- */
-
 export function useListVenues<
   TData = Awaited<ReturnType<typeof listVenues>>,
   TError = ErrorType<unknown>,
@@ -710,9 +688,6 @@ export function useListVenues<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Create a new venue (admin only)
- */
 export const getCreateVenueUrl = () => {
   return `/api/venues`;
 };
@@ -773,9 +748,6 @@ export type CreateVenueMutationResult = NonNullable<
 export type CreateVenueMutationBody = BodyType<CreateVenueRequest>;
 export type CreateVenueMutationError = ErrorType<unknown>;
 
-/**
- * @summary Create a new venue (admin only)
- */
 export const useCreateVenue = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -796,9 +768,6 @@ export const useCreateVenue = <
   return useMutation(getCreateVenueMutationOptions(options));
 };
 
-/**
- * @summary Get venue details
- */
 export const getGetVenueUrl = (venueId: number) => {
   return `/api/venues/${venueId}`;
 };
@@ -819,7 +788,7 @@ export const getGetVenueQueryKey = (venueId: number) => {
 
 export const getGetVenueQueryOptions = <
   TData = Awaited<ReturnType<typeof getVenue>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<unknown>,
 >(
   venueId: number,
   options?: {
@@ -852,15 +821,11 @@ export const getGetVenueQueryOptions = <
 export type GetVenueQueryResult = NonNullable<
   Awaited<ReturnType<typeof getVenue>>
 >;
-export type GetVenueQueryError = ErrorType<ErrorResponse>;
-
-/**
- * @summary Get venue details
- */
+export type GetVenueQueryError = ErrorType<unknown>;
 
 export function useGetVenue<
   TData = Awaited<ReturnType<typeof getVenue>>,
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<unknown>,
 >(
   venueId: number,
   options?: {
@@ -881,9 +846,6 @@ export function useGetVenue<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Update venue (admin/owner only)
- */
 export const getUpdateVenueUrl = (venueId: number) => {
   return `/api/venues/${venueId}`;
 };
@@ -945,9 +907,6 @@ export type UpdateVenueMutationResult = NonNullable<
 export type UpdateVenueMutationBody = BodyType<CreateVenueRequest>;
 export type UpdateVenueMutationError = ErrorType<unknown>;
 
-/**
- * @summary Update venue (admin/owner only)
- */
 export const useUpdateVenue = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -968,9 +927,6 @@ export const useUpdateVenue = <
   return useMutation(getUpdateVenueMutationOptions(options));
 };
 
-/**
- * @summary Delete venue (admin only)
- */
 export const getDeleteVenueUrl = (venueId: number) => {
   return `/api/venues/${venueId}`;
 };
@@ -1029,9 +985,6 @@ export type DeleteVenueMutationResult = NonNullable<
 
 export type DeleteVenueMutationError = ErrorType<unknown>;
 
-/**
- * @summary Delete venue (admin only)
- */
 export const useDeleteVenue = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1052,9 +1005,6 @@ export const useDeleteVenue = <
   return useMutation(getDeleteVenueMutationOptions(options));
 };
 
-/**
- * @summary Get available time slots for a venue
- */
 export const getGetVenueAvailabilityUrl = (
   venueId: number,
   params: GetVenueAvailabilityParams,
@@ -1137,10 +1087,6 @@ export type GetVenueAvailabilityQueryResult = NonNullable<
 >;
 export type GetVenueAvailabilityQueryError = ErrorType<unknown>;
 
-/**
- * @summary Get available time slots for a venue
- */
-
 export function useGetVenueAvailability<
   TData = Awaited<ReturnType<typeof getVenueAvailability>>,
   TError = ErrorType<unknown>,
@@ -1169,9 +1115,6 @@ export function useGetVenueAvailability<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary List user's bookings
- */
 export const getListBookingsUrl = (params?: ListBookingsParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -1236,10 +1179,6 @@ export type ListBookingsQueryResult = NonNullable<
 >;
 export type ListBookingsQueryError = ErrorType<unknown>;
 
-/**
- * @summary List user's bookings
- */
-
 export function useListBookings<
   TData = Awaited<ReturnType<typeof listBookings>>,
   TError = ErrorType<unknown>,
@@ -1263,9 +1202,6 @@ export function useListBookings<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Create a new booking
- */
 export const getCreateBookingUrl = () => {
   return `/api/bookings`;
 };
@@ -1283,7 +1219,7 @@ export const createBooking = async (
 };
 
 export const getCreateBookingMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -1324,13 +1260,10 @@ export type CreateBookingMutationResult = NonNullable<
   Awaited<ReturnType<typeof createBooking>>
 >;
 export type CreateBookingMutationBody = BodyType<CreateBookingRequest>;
-export type CreateBookingMutationError = ErrorType<ErrorResponse>;
+export type CreateBookingMutationError = ErrorType<unknown>;
 
-/**
- * @summary Create a new booking
- */
 export const useCreateBooking = <
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -1349,9 +1282,6 @@ export const useCreateBooking = <
   return useMutation(getCreateBookingMutationOptions(options));
 };
 
-/**
- * @summary Get booking details
- */
 export const getGetBookingUrl = (bookingId: number) => {
   return `/api/bookings/${bookingId}`;
 };
@@ -1409,10 +1339,6 @@ export type GetBookingQueryResult = NonNullable<
 >;
 export type GetBookingQueryError = ErrorType<unknown>;
 
-/**
- * @summary Get booking details
- */
-
 export function useGetBooking<
   TData = Awaited<ReturnType<typeof getBooking>>,
   TError = ErrorType<unknown>,
@@ -1436,9 +1362,6 @@ export function useGetBooking<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary Cancel a booking
- */
 export const getCancelBookingUrl = (bookingId: number) => {
   return `/api/bookings/${bookingId}`;
 };
@@ -1500,9 +1423,6 @@ export type CancelBookingMutationResult = NonNullable<
 export type CancelBookingMutationBody = BodyType<CancelBookingRequest>;
 export type CancelBookingMutationError = ErrorType<unknown>;
 
-/**
- * @summary Cancel a booking
- */
 export const useCancelBooking = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1523,9 +1443,6 @@ export const useCancelBooking = <
   return useMutation(getCancelBookingMutationOptions(options));
 };
 
-/**
- * @summary Check in for a booking
- */
 export const getCheckInBookingUrl = (bookingId: number) => {
   return `/api/bookings/${bookingId}/checkin`;
 };
@@ -1544,7 +1461,7 @@ export const checkInBooking = async (
 };
 
 export const getCheckInBookingMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -1585,13 +1502,10 @@ export type CheckInBookingMutationResult = NonNullable<
   Awaited<ReturnType<typeof checkInBooking>>
 >;
 export type CheckInBookingMutationBody = BodyType<CheckInRequest>;
-export type CheckInBookingMutationError = ErrorType<ErrorResponse>;
+export type CheckInBookingMutationError = ErrorType<unknown>;
 
-/**
- * @summary Check in for a booking
- */
 export const useCheckInBooking = <
-  TError = ErrorType<ErrorResponse>,
+  TError = ErrorType<unknown>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -1610,9 +1524,6 @@ export const useCheckInBooking = <
   return useMutation(getCheckInBookingMutationOptions(options));
 };
 
-/**
- * @summary Initiate payment for a booking
- */
 export const getInitiatePaymentUrl = () => {
   return `/api/payments/initiate`;
 };
@@ -1673,9 +1584,6 @@ export type InitiatePaymentMutationResult = NonNullable<
 export type InitiatePaymentMutationBody = BodyType<InitiatePaymentRequest>;
 export type InitiatePaymentMutationError = ErrorType<unknown>;
 
-/**
- * @summary Initiate payment for a booking
- */
 export const useInitiatePayment = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1696,9 +1604,6 @@ export const useInitiatePayment = <
   return useMutation(getInitiatePaymentMutationOptions(options));
 };
 
-/**
- * @summary Confirm a payment
- */
 export const getConfirmPaymentUrl = () => {
   return `/api/payments/confirm`;
 };
@@ -1759,9 +1664,6 @@ export type ConfirmPaymentMutationResult = NonNullable<
 export type ConfirmPaymentMutationBody = BodyType<ConfirmPaymentRequest>;
 export type ConfirmPaymentMutationError = ErrorType<unknown>;
 
-/**
- * @summary Confirm a payment
- */
 export const useConfirmPayment = <
   TError = ErrorType<unknown>,
   TContext = unknown,
@@ -1782,9 +1684,6 @@ export const useConfirmPayment = <
   return useMutation(getConfirmPaymentMutationOptions(options));
 };
 
-/**
- * @summary Get admin dashboard statistics
- */
 export const getGetAdminStatsUrl = () => {
   return `/api/admin/stats`;
 };
@@ -1833,10 +1732,6 @@ export type GetAdminStatsQueryResult = NonNullable<
 >;
 export type GetAdminStatsQueryError = ErrorType<unknown>;
 
-/**
- * @summary Get admin dashboard statistics
- */
-
 export function useGetAdminStats<
   TData = Awaited<ReturnType<typeof getAdminStats>>,
   TError = ErrorType<unknown>,
@@ -1857,9 +1752,6 @@ export function useGetAdminStats<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary List all bookings (admin only)
- */
 export const getListAllBookingsUrl = (params?: ListAllBookingsParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -1924,10 +1816,6 @@ export type ListAllBookingsQueryResult = NonNullable<
 >;
 export type ListAllBookingsQueryError = ErrorType<unknown>;
 
-/**
- * @summary List all bookings (admin only)
- */
-
 export function useListAllBookings<
   TData = Awaited<ReturnType<typeof listAllBookings>>,
   TError = ErrorType<unknown>,
@@ -1951,9 +1839,6 @@ export function useListAllBookings<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-/**
- * @summary List all users (admin only)
- */
 export const getListAllUsersUrl = (params?: ListAllUsersParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -2018,10 +1903,6 @@ export type ListAllUsersQueryResult = NonNullable<
 >;
 export type ListAllUsersQueryError = ErrorType<unknown>;
 
-/**
- * @summary List all users (admin only)
- */
-
 export function useListAllUsers<
   TData = Awaited<ReturnType<typeof listAllUsers>>,
   TError = ErrorType<unknown>,
@@ -2037,6 +1918,1953 @@ export function useListAllUsers<
   },
 ): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getListAllUsersQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getListClubsUrl = (params?: ListClubsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/clubs?${stringifiedParams}`
+    : `/api/clubs`;
+};
+
+export const listClubs = async (
+  params?: ListClubsParams,
+  options?: RequestInit,
+): Promise<ClubListResponse> => {
+  return customFetch<ClubListResponse>(getListClubsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListClubsQueryKey = (params?: ListClubsParams) => {
+  return [`/api/clubs`, ...(params ? [params] : [])] as const;
+};
+
+export const getListClubsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listClubs>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListClubsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listClubs>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListClubsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listClubs>>> = ({
+    signal,
+  }) => listClubs(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listClubs>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListClubsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listClubs>>
+>;
+export type ListClubsQueryError = ErrorType<unknown>;
+
+export function useListClubs<
+  TData = Awaited<ReturnType<typeof listClubs>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListClubsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listClubs>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListClubsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateClubUrl = () => {
+  return `/api/clubs`;
+};
+
+export const createClub = async (
+  createClubRequest: CreateClubRequest,
+  options?: RequestInit,
+): Promise<Club> => {
+  return customFetch<Club>(getCreateClubUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createClubRequest),
+  });
+};
+
+export const getCreateClubMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createClub>>,
+    TError,
+    { data: BodyType<CreateClubRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createClub>>,
+  TError,
+  { data: BodyType<CreateClubRequest> },
+  TContext
+> => {
+  const mutationKey = ["createClub"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createClub>>,
+    { data: BodyType<CreateClubRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createClub(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateClubMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createClub>>
+>;
+export type CreateClubMutationBody = BodyType<CreateClubRequest>;
+export type CreateClubMutationError = ErrorType<unknown>;
+
+export const useCreateClub = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createClub>>,
+    TError,
+    { data: BodyType<CreateClubRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createClub>>,
+  TError,
+  { data: BodyType<CreateClubRequest> },
+  TContext
+> => {
+  return useMutation(getCreateClubMutationOptions(options));
+};
+
+/**
+ * @summary Get clubs I belong to
+ */
+export const getGetMyClubsUrl = () => {
+  return `/api/clubs/my`;
+};
+
+export const getMyClubs = async (options?: RequestInit): Promise<Club[]> => {
+  return customFetch<Club[]>(getGetMyClubsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMyClubsQueryKey = () => {
+  return [`/api/clubs/my`] as const;
+};
+
+export const getGetMyClubsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyClubs>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMyClubs>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMyClubsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyClubs>>> = ({
+    signal,
+  }) => getMyClubs({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMyClubs>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetMyClubsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyClubs>>
+>;
+export type GetMyClubsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get clubs I belong to
+ */
+
+export function useGetMyClubs<
+  TData = Awaited<ReturnType<typeof getMyClubs>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMyClubs>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetMyClubsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getJoinClubUrl = () => {
+  return `/api/clubs/join`;
+};
+
+export const joinClub = async (
+  joinClubRequest: JoinClubRequest,
+  options?: RequestInit,
+): Promise<MessageResponse> => {
+  return customFetch<MessageResponse>(getJoinClubUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(joinClubRequest),
+  });
+};
+
+export const getJoinClubMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof joinClub>>,
+    TError,
+    { data: BodyType<JoinClubRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof joinClub>>,
+  TError,
+  { data: BodyType<JoinClubRequest> },
+  TContext
+> => {
+  const mutationKey = ["joinClub"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof joinClub>>,
+    { data: BodyType<JoinClubRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return joinClub(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type JoinClubMutationResult = NonNullable<
+  Awaited<ReturnType<typeof joinClub>>
+>;
+export type JoinClubMutationBody = BodyType<JoinClubRequest>;
+export type JoinClubMutationError = ErrorType<unknown>;
+
+export const useJoinClub = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof joinClub>>,
+    TError,
+    { data: BodyType<JoinClubRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof joinClub>>,
+  TError,
+  { data: BodyType<JoinClubRequest> },
+  TContext
+> => {
+  return useMutation(getJoinClubMutationOptions(options));
+};
+
+export const getGetClubUrl = (clubId: number) => {
+  return `/api/clubs/${clubId}`;
+};
+
+export const getClub = async (
+  clubId: number,
+  options?: RequestInit,
+): Promise<ClubDetail> => {
+  return customFetch<ClubDetail>(getGetClubUrl(clubId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetClubQueryKey = (clubId: number) => {
+  return [`/api/clubs/${clubId}`] as const;
+};
+
+export const getGetClubQueryOptions = <
+  TData = Awaited<ReturnType<typeof getClub>>,
+  TError = ErrorType<unknown>,
+>(
+  clubId: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getClub>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetClubQueryKey(clubId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getClub>>> = ({
+    signal,
+  }) => getClub(clubId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!clubId,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getClub>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetClubQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getClub>>
+>;
+export type GetClubQueryError = ErrorType<unknown>;
+
+export function useGetClub<
+  TData = Awaited<ReturnType<typeof getClub>>,
+  TError = ErrorType<unknown>,
+>(
+  clubId: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getClub>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetClubQueryOptions(clubId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getUpdateClubUrl = (clubId: number) => {
+  return `/api/clubs/${clubId}`;
+};
+
+export const updateClub = async (
+  clubId: number,
+  createClubRequest: CreateClubRequest,
+  options?: RequestInit,
+): Promise<Club> => {
+  return customFetch<Club>(getUpdateClubUrl(clubId), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createClubRequest),
+  });
+};
+
+export const getUpdateClubMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateClub>>,
+    TError,
+    { clubId: number; data: BodyType<CreateClubRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateClub>>,
+  TError,
+  { clubId: number; data: BodyType<CreateClubRequest> },
+  TContext
+> => {
+  const mutationKey = ["updateClub"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateClub>>,
+    { clubId: number; data: BodyType<CreateClubRequest> }
+  > = (props) => {
+    const { clubId, data } = props ?? {};
+
+    return updateClub(clubId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateClubMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateClub>>
+>;
+export type UpdateClubMutationBody = BodyType<CreateClubRequest>;
+export type UpdateClubMutationError = ErrorType<unknown>;
+
+export const useUpdateClub = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateClub>>,
+    TError,
+    { clubId: number; data: BodyType<CreateClubRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateClub>>,
+  TError,
+  { clubId: number; data: BodyType<CreateClubRequest> },
+  TContext
+> => {
+  return useMutation(getUpdateClubMutationOptions(options));
+};
+
+export const getDeleteClubUrl = (clubId: number) => {
+  return `/api/clubs/${clubId}`;
+};
+
+export const deleteClub = async (
+  clubId: number,
+  options?: RequestInit,
+): Promise<MessageResponse> => {
+  return customFetch<MessageResponse>(getDeleteClubUrl(clubId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteClubMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteClub>>,
+    TError,
+    { clubId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteClub>>,
+  TError,
+  { clubId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteClub"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteClub>>,
+    { clubId: number }
+  > = (props) => {
+    const { clubId } = props ?? {};
+
+    return deleteClub(clubId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteClubMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteClub>>
+>;
+
+export type DeleteClubMutationError = ErrorType<unknown>;
+
+export const useDeleteClub = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteClub>>,
+    TError,
+    { clubId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteClub>>,
+  TError,
+  { clubId: number },
+  TContext
+> => {
+  return useMutation(getDeleteClubMutationOptions(options));
+};
+
+export const getGetClubEventsUrl = (clubId: number) => {
+  return `/api/clubs/${clubId}/events`;
+};
+
+export const getClubEvents = async (
+  clubId: number,
+  options?: RequestInit,
+): Promise<ClubEvent[]> => {
+  return customFetch<ClubEvent[]>(getGetClubEventsUrl(clubId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetClubEventsQueryKey = (clubId: number) => {
+  return [`/api/clubs/${clubId}/events`] as const;
+};
+
+export const getGetClubEventsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getClubEvents>>,
+  TError = ErrorType<unknown>,
+>(
+  clubId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getClubEvents>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetClubEventsQueryKey(clubId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getClubEvents>>> = ({
+    signal,
+  }) => getClubEvents(clubId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!clubId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getClubEvents>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetClubEventsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getClubEvents>>
+>;
+export type GetClubEventsQueryError = ErrorType<unknown>;
+
+export function useGetClubEvents<
+  TData = Awaited<ReturnType<typeof getClubEvents>>,
+  TError = ErrorType<unknown>,
+>(
+  clubId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getClubEvents>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetClubEventsQueryOptions(clubId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateClubEventUrl = (clubId: number) => {
+  return `/api/clubs/${clubId}/events`;
+};
+
+export const createClubEvent = async (
+  clubId: number,
+  createClubEventRequest: CreateClubEventRequest,
+  options?: RequestInit,
+): Promise<ClubEvent> => {
+  return customFetch<ClubEvent>(getCreateClubEventUrl(clubId), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createClubEventRequest),
+  });
+};
+
+export const getCreateClubEventMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createClubEvent>>,
+    TError,
+    { clubId: number; data: BodyType<CreateClubEventRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createClubEvent>>,
+  TError,
+  { clubId: number; data: BodyType<CreateClubEventRequest> },
+  TContext
+> => {
+  const mutationKey = ["createClubEvent"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createClubEvent>>,
+    { clubId: number; data: BodyType<CreateClubEventRequest> }
+  > = (props) => {
+    const { clubId, data } = props ?? {};
+
+    return createClubEvent(clubId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateClubEventMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createClubEvent>>
+>;
+export type CreateClubEventMutationBody = BodyType<CreateClubEventRequest>;
+export type CreateClubEventMutationError = ErrorType<unknown>;
+
+export const useCreateClubEvent = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createClubEvent>>,
+    TError,
+    { clubId: number; data: BodyType<CreateClubEventRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createClubEvent>>,
+  TError,
+  { clubId: number; data: BodyType<CreateClubEventRequest> },
+  TContext
+> => {
+  return useMutation(getCreateClubEventMutationOptions(options));
+};
+
+export const getLeaveClubUrl = (clubId: number) => {
+  return `/api/clubs/${clubId}/leave`;
+};
+
+export const leaveClub = async (
+  clubId: number,
+  options?: RequestInit,
+): Promise<MessageResponse> => {
+  return customFetch<MessageResponse>(getLeaveClubUrl(clubId), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getLeaveClubMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof leaveClub>>,
+    TError,
+    { clubId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof leaveClub>>,
+  TError,
+  { clubId: number },
+  TContext
+> => {
+  const mutationKey = ["leaveClub"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof leaveClub>>,
+    { clubId: number }
+  > = (props) => {
+    const { clubId } = props ?? {};
+
+    return leaveClub(clubId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LeaveClubMutationResult = NonNullable<
+  Awaited<ReturnType<typeof leaveClub>>
+>;
+
+export type LeaveClubMutationError = ErrorType<unknown>;
+
+export const useLeaveClub = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof leaveClub>>,
+    TError,
+    { clubId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof leaveClub>>,
+  TError,
+  { clubId: number },
+  TContext
+> => {
+  return useMutation(getLeaveClubMutationOptions(options));
+};
+
+export const getListTournamentsUrl = (params?: ListTournamentsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/tournaments?${stringifiedParams}`
+    : `/api/tournaments`;
+};
+
+export const listTournaments = async (
+  params?: ListTournamentsParams,
+  options?: RequestInit,
+): Promise<TournamentListResponse> => {
+  return customFetch<TournamentListResponse>(getListTournamentsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListTournamentsQueryKey = (params?: ListTournamentsParams) => {
+  return [`/api/tournaments`, ...(params ? [params] : [])] as const;
+};
+
+export const getListTournamentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listTournaments>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListTournamentsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listTournaments>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListTournamentsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listTournaments>>> = ({
+    signal,
+  }) => listTournaments(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listTournaments>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListTournamentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listTournaments>>
+>;
+export type ListTournamentsQueryError = ErrorType<unknown>;
+
+export function useListTournaments<
+  TData = Awaited<ReturnType<typeof listTournaments>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListTournamentsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listTournaments>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListTournamentsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCreateTournamentUrl = () => {
+  return `/api/tournaments`;
+};
+
+export const createTournament = async (
+  createTournamentRequest: CreateTournamentRequest,
+  options?: RequestInit,
+): Promise<Tournament> => {
+  return customFetch<Tournament>(getCreateTournamentUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createTournamentRequest),
+  });
+};
+
+export const getCreateTournamentMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTournament>>,
+    TError,
+    { data: BodyType<CreateTournamentRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createTournament>>,
+  TError,
+  { data: BodyType<CreateTournamentRequest> },
+  TContext
+> => {
+  const mutationKey = ["createTournament"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createTournament>>,
+    { data: BodyType<CreateTournamentRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createTournament(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateTournamentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createTournament>>
+>;
+export type CreateTournamentMutationBody = BodyType<CreateTournamentRequest>;
+export type CreateTournamentMutationError = ErrorType<unknown>;
+
+export const useCreateTournament = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTournament>>,
+    TError,
+    { data: BodyType<CreateTournamentRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createTournament>>,
+  TError,
+  { data: BodyType<CreateTournamentRequest> },
+  TContext
+> => {
+  return useMutation(getCreateTournamentMutationOptions(options));
+};
+
+export const getGetTournamentUrl = (tournamentId: number) => {
+  return `/api/tournaments/${tournamentId}`;
+};
+
+export const getTournament = async (
+  tournamentId: number,
+  options?: RequestInit,
+): Promise<TournamentDetail> => {
+  return customFetch<TournamentDetail>(getGetTournamentUrl(tournamentId), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTournamentQueryKey = (tournamentId: number) => {
+  return [`/api/tournaments/${tournamentId}`] as const;
+};
+
+export const getGetTournamentQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTournament>>,
+  TError = ErrorType<unknown>,
+>(
+  tournamentId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTournament>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetTournamentQueryKey(tournamentId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTournament>>> = ({
+    signal,
+  }) => getTournament(tournamentId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!tournamentId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getTournament>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetTournamentQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTournament>>
+>;
+export type GetTournamentQueryError = ErrorType<unknown>;
+
+export function useGetTournament<
+  TData = Awaited<ReturnType<typeof getTournament>>,
+  TError = ErrorType<unknown>,
+>(
+  tournamentId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTournament>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetTournamentQueryOptions(tournamentId, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getUpdateTournamentStatusUrl = (tournamentId: number) => {
+  return `/api/tournaments/${tournamentId}`;
+};
+
+export const updateTournamentStatus = async (
+  tournamentId: number,
+  updateTournamentStatusRequest: UpdateTournamentStatusRequest,
+  options?: RequestInit,
+): Promise<Tournament> => {
+  return customFetch<Tournament>(getUpdateTournamentStatusUrl(tournamentId), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateTournamentStatusRequest),
+  });
+};
+
+export const getUpdateTournamentStatusMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTournamentStatus>>,
+    TError,
+    { tournamentId: number; data: BodyType<UpdateTournamentStatusRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateTournamentStatus>>,
+  TError,
+  { tournamentId: number; data: BodyType<UpdateTournamentStatusRequest> },
+  TContext
+> => {
+  const mutationKey = ["updateTournamentStatus"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateTournamentStatus>>,
+    { tournamentId: number; data: BodyType<UpdateTournamentStatusRequest> }
+  > = (props) => {
+    const { tournamentId, data } = props ?? {};
+
+    return updateTournamentStatus(tournamentId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateTournamentStatusMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateTournamentStatus>>
+>;
+export type UpdateTournamentStatusMutationBody =
+  BodyType<UpdateTournamentStatusRequest>;
+export type UpdateTournamentStatusMutationError = ErrorType<unknown>;
+
+export const useUpdateTournamentStatus = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTournamentStatus>>,
+    TError,
+    { tournamentId: number; data: BodyType<UpdateTournamentStatusRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateTournamentStatus>>,
+  TError,
+  { tournamentId: number; data: BodyType<UpdateTournamentStatusRequest> },
+  TContext
+> => {
+  return useMutation(getUpdateTournamentStatusMutationOptions(options));
+};
+
+export const getRegisterForTournamentUrl = (tournamentId: number) => {
+  return `/api/tournaments/${tournamentId}/register`;
+};
+
+export const registerForTournament = async (
+  tournamentId: number,
+  registerTeamRequest: RegisterTeamRequest,
+  options?: RequestInit,
+): Promise<TournamentTeam> => {
+  return customFetch<TournamentTeam>(
+    getRegisterForTournamentUrl(tournamentId),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(registerTeamRequest),
+    },
+  );
+};
+
+export const getRegisterForTournamentMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof registerForTournament>>,
+    TError,
+    { tournamentId: number; data: BodyType<RegisterTeamRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof registerForTournament>>,
+  TError,
+  { tournamentId: number; data: BodyType<RegisterTeamRequest> },
+  TContext
+> => {
+  const mutationKey = ["registerForTournament"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof registerForTournament>>,
+    { tournamentId: number; data: BodyType<RegisterTeamRequest> }
+  > = (props) => {
+    const { tournamentId, data } = props ?? {};
+
+    return registerForTournament(tournamentId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RegisterForTournamentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof registerForTournament>>
+>;
+export type RegisterForTournamentMutationBody = BodyType<RegisterTeamRequest>;
+export type RegisterForTournamentMutationError = ErrorType<unknown>;
+
+export const useRegisterForTournament = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof registerForTournament>>,
+    TError,
+    { tournamentId: number; data: BodyType<RegisterTeamRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof registerForTournament>>,
+  TError,
+  { tournamentId: number; data: BodyType<RegisterTeamRequest> },
+  TContext
+> => {
+  return useMutation(getRegisterForTournamentMutationOptions(options));
+};
+
+export const getGenerateBracketUrl = (tournamentId: number) => {
+  return `/api/tournaments/${tournamentId}/bracket`;
+};
+
+export const generateBracket = async (
+  tournamentId: number,
+  options?: RequestInit,
+): Promise<TournamentMatch[]> => {
+  return customFetch<TournamentMatch[]>(getGenerateBracketUrl(tournamentId), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getGenerateBracketMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateBracket>>,
+    TError,
+    { tournamentId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof generateBracket>>,
+  TError,
+  { tournamentId: number },
+  TContext
+> => {
+  const mutationKey = ["generateBracket"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof generateBracket>>,
+    { tournamentId: number }
+  > = (props) => {
+    const { tournamentId } = props ?? {};
+
+    return generateBracket(tournamentId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GenerateBracketMutationResult = NonNullable<
+  Awaited<ReturnType<typeof generateBracket>>
+>;
+
+export type GenerateBracketMutationError = ErrorType<unknown>;
+
+export const useGenerateBracket = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof generateBracket>>,
+    TError,
+    { tournamentId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof generateBracket>>,
+  TError,
+  { tournamentId: number },
+  TContext
+> => {
+  return useMutation(getGenerateBracketMutationOptions(options));
+};
+
+export const getUpdateMatchResultUrl = (
+  tournamentId: number,
+  matchId: number,
+) => {
+  return `/api/tournaments/${tournamentId}/matches/${matchId}`;
+};
+
+export const updateMatchResult = async (
+  tournamentId: number,
+  matchId: number,
+  updateMatchResultRequest: UpdateMatchResultRequest,
+  options?: RequestInit,
+): Promise<TournamentMatch> => {
+  return customFetch<TournamentMatch>(
+    getUpdateMatchResultUrl(tournamentId, matchId),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(updateMatchResultRequest),
+    },
+  );
+};
+
+export const getUpdateMatchResultMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMatchResult>>,
+    TError,
+    {
+      tournamentId: number;
+      matchId: number;
+      data: BodyType<UpdateMatchResultRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateMatchResult>>,
+  TError,
+  {
+    tournamentId: number;
+    matchId: number;
+    data: BodyType<UpdateMatchResultRequest>;
+  },
+  TContext
+> => {
+  const mutationKey = ["updateMatchResult"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateMatchResult>>,
+    {
+      tournamentId: number;
+      matchId: number;
+      data: BodyType<UpdateMatchResultRequest>;
+    }
+  > = (props) => {
+    const { tournamentId, matchId, data } = props ?? {};
+
+    return updateMatchResult(tournamentId, matchId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateMatchResultMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateMatchResult>>
+>;
+export type UpdateMatchResultMutationBody = BodyType<UpdateMatchResultRequest>;
+export type UpdateMatchResultMutationError = ErrorType<unknown>;
+
+export const useUpdateMatchResult = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMatchResult>>,
+    TError,
+    {
+      tournamentId: number;
+      matchId: number;
+      data: BodyType<UpdateMatchResultRequest>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateMatchResult>>,
+  TError,
+  {
+    tournamentId: number;
+    matchId: number;
+    data: BodyType<UpdateMatchResultRequest>;
+  },
+  TContext
+> => {
+  return useMutation(getUpdateMatchResultMutationOptions(options));
+};
+
+export const getListCommunityMessagesUrl = (
+  params?: ListCommunityMessagesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/community/messages?${stringifiedParams}`
+    : `/api/community/messages`;
+};
+
+export const listCommunityMessages = async (
+  params?: ListCommunityMessagesParams,
+  options?: RequestInit,
+): Promise<MessageListResponse> => {
+  return customFetch<MessageListResponse>(getListCommunityMessagesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListCommunityMessagesQueryKey = (
+  params?: ListCommunityMessagesParams,
+) => {
+  return [`/api/community/messages`, ...(params ? [params] : [])] as const;
+};
+
+export const getListCommunityMessagesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCommunityMessages>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCommunityMessagesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCommunityMessages>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListCommunityMessagesQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listCommunityMessages>>
+  > = ({ signal }) =>
+    listCommunityMessages(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCommunityMessages>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListCommunityMessagesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCommunityMessages>>
+>;
+export type ListCommunityMessagesQueryError = ErrorType<unknown>;
+
+export function useListCommunityMessages<
+  TData = Awaited<ReturnType<typeof listCommunityMessages>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCommunityMessagesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCommunityMessages>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListCommunityMessagesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getPostCommunityMessageUrl = () => {
+  return `/api/community/messages`;
+};
+
+export const postCommunityMessage = async (
+  postMessageRequest: PostMessageRequest,
+  options?: RequestInit,
+): Promise<CommunityMessage> => {
+  return customFetch<CommunityMessage>(getPostCommunityMessageUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(postMessageRequest),
+  });
+};
+
+export const getPostCommunityMessageMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postCommunityMessage>>,
+    TError,
+    { data: BodyType<PostMessageRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postCommunityMessage>>,
+  TError,
+  { data: BodyType<PostMessageRequest> },
+  TContext
+> => {
+  const mutationKey = ["postCommunityMessage"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postCommunityMessage>>,
+    { data: BodyType<PostMessageRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return postCommunityMessage(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostCommunityMessageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postCommunityMessage>>
+>;
+export type PostCommunityMessageMutationBody = BodyType<PostMessageRequest>;
+export type PostCommunityMessageMutationError = ErrorType<unknown>;
+
+export const usePostCommunityMessage = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postCommunityMessage>>,
+    TError,
+    { data: BodyType<PostMessageRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof postCommunityMessage>>,
+  TError,
+  { data: BodyType<PostMessageRequest> },
+  TContext
+> => {
+  return useMutation(getPostCommunityMessageMutationOptions(options));
+};
+
+export const getDeleteCommunityMessageUrl = (messageId: number) => {
+  return `/api/community/messages/${messageId}`;
+};
+
+export const deleteCommunityMessage = async (
+  messageId: number,
+  options?: RequestInit,
+): Promise<MessageResponse> => {
+  return customFetch<MessageResponse>(getDeleteCommunityMessageUrl(messageId), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteCommunityMessageMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCommunityMessage>>,
+    TError,
+    { messageId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteCommunityMessage>>,
+  TError,
+  { messageId: number },
+  TContext
+> => {
+  const mutationKey = ["deleteCommunityMessage"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteCommunityMessage>>,
+    { messageId: number }
+  > = (props) => {
+    const { messageId } = props ?? {};
+
+    return deleteCommunityMessage(messageId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteCommunityMessageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteCommunityMessage>>
+>;
+
+export type DeleteCommunityMessageMutationError = ErrorType<unknown>;
+
+export const useDeleteCommunityMessage = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteCommunityMessage>>,
+    TError,
+    { messageId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteCommunityMessage>>,
+  TError,
+  { messageId: number },
+  TContext
+> => {
+  return useMutation(getDeleteCommunityMessageMutationOptions(options));
+};
+
+export const getPinCommunityMessageUrl = (messageId: number) => {
+  return `/api/community/messages/${messageId}/pin`;
+};
+
+export const pinCommunityMessage = async (
+  messageId: number,
+  options?: RequestInit,
+): Promise<CommunityMessage> => {
+  return customFetch<CommunityMessage>(getPinCommunityMessageUrl(messageId), {
+    ...options,
+    method: "PATCH",
+  });
+};
+
+export const getPinCommunityMessageMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof pinCommunityMessage>>,
+    TError,
+    { messageId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof pinCommunityMessage>>,
+  TError,
+  { messageId: number },
+  TContext
+> => {
+  const mutationKey = ["pinCommunityMessage"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof pinCommunityMessage>>,
+    { messageId: number }
+  > = (props) => {
+    const { messageId } = props ?? {};
+
+    return pinCommunityMessage(messageId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PinCommunityMessageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof pinCommunityMessage>>
+>;
+
+export type PinCommunityMessageMutationError = ErrorType<unknown>;
+
+export const usePinCommunityMessage = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof pinCommunityMessage>>,
+    TError,
+    { messageId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof pinCommunityMessage>>,
+  TError,
+  { messageId: number },
+  TContext
+> => {
+  return useMutation(getPinCommunityMessageMutationOptions(options));
+};
+
+export const getGetVenueManagerStatsUrl = () => {
+  return `/api/venue-manager/stats`;
+};
+
+export const getVenueManagerStats = async (
+  options?: RequestInit,
+): Promise<VenueManagerStats> => {
+  return customFetch<VenueManagerStats>(getGetVenueManagerStatsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetVenueManagerStatsQueryKey = () => {
+  return [`/api/venue-manager/stats`] as const;
+};
+
+export const getGetVenueManagerStatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getVenueManagerStats>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getVenueManagerStats>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetVenueManagerStatsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getVenueManagerStats>>
+  > = ({ signal }) => getVenueManagerStats({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getVenueManagerStats>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetVenueManagerStatsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getVenueManagerStats>>
+>;
+export type GetVenueManagerStatsQueryError = ErrorType<unknown>;
+
+export function useGetVenueManagerStats<
+  TData = Awaited<ReturnType<typeof getVenueManagerStats>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getVenueManagerStats>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetVenueManagerStatsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getGetMyVenuesUrl = () => {
+  return `/api/venue-manager/venues`;
+};
+
+export const getMyVenues = async (options?: RequestInit): Promise<Venue[]> => {
+  return customFetch<Venue[]>(getGetMyVenuesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMyVenuesQueryKey = () => {
+  return [`/api/venue-manager/venues`] as const;
+};
+
+export const getGetMyVenuesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyVenues>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMyVenues>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMyVenuesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyVenues>>> = ({
+    signal,
+  }) => getMyVenues({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMyVenues>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetMyVenuesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyVenues>>
+>;
+export type GetMyVenuesQueryError = ErrorType<unknown>;
+
+export function useGetMyVenues<
+  TData = Awaited<ReturnType<typeof getMyVenues>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMyVenues>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetMyVenuesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getGetVenueManagerBookingsUrl = (
+  params?: GetVenueManagerBookingsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/venue-manager/bookings?${stringifiedParams}`
+    : `/api/venue-manager/bookings`;
+};
+
+export const getVenueManagerBookings = async (
+  params?: GetVenueManagerBookingsParams,
+  options?: RequestInit,
+): Promise<BookingListResponse> => {
+  return customFetch<BookingListResponse>(
+    getGetVenueManagerBookingsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetVenueManagerBookingsQueryKey = (
+  params?: GetVenueManagerBookingsParams,
+) => {
+  return [`/api/venue-manager/bookings`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetVenueManagerBookingsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getVenueManagerBookings>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetVenueManagerBookingsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getVenueManagerBookings>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetVenueManagerBookingsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getVenueManagerBookings>>
+  > = ({ signal }) =>
+    getVenueManagerBookings(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getVenueManagerBookings>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetVenueManagerBookingsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getVenueManagerBookings>>
+>;
+export type GetVenueManagerBookingsQueryError = ErrorType<unknown>;
+
+export function useGetVenueManagerBookings<
+  TData = Awaited<ReturnType<typeof getVenueManagerBookings>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetVenueManagerBookingsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getVenueManagerBookings>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetVenueManagerBookingsQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

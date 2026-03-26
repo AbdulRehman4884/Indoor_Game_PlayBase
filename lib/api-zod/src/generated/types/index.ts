@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Indoor Games Booking Platform API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export * from "./adminStats";
@@ -16,27 +16,59 @@ export * from "./bookingPaymentStatus";
 export * from "./bookingStatus";
 export * from "./cancelBookingRequest";
 export * from "./checkInRequest";
+export * from "./club";
+export * from "./clubDetail";
+export * from "./clubEvent";
+export * from "./clubEventEventType";
+export * from "./clubListResponse";
+export * from "./clubMember";
+export * from "./clubMemberRole";
+export * from "./communityMessage";
+export * from "./communityMessageType";
 export * from "./confirmPaymentRequest";
 export * from "./createBookingRequest";
+export * from "./createClubEventRequest";
+export * from "./createClubEventRequestEventType";
+export * from "./createClubRequest";
+export * from "./createTournamentRequest";
 export * from "./createVenueRequest";
 export * from "./errorResponse";
 export * from "./getVenueAvailabilityParams";
+export * from "./getVenueManagerBookingsParams";
 export * from "./healthStatus";
 export * from "./initiatePaymentRequest";
 export * from "./initiatePaymentRequestPaymentMethod";
+export * from "./joinClubRequest";
 export * from "./listAllBookingsParams";
 export * from "./listAllUsersParams";
 export * from "./listBookingsParams";
-export * from "./listBookingsStatus";
+export * from "./listClubsParams";
+export * from "./listCommunityMessagesParams";
+export * from "./listTournamentsParams";
 export * from "./listVenuesParams";
 export * from "./loginRequest";
+export * from "./messageListResponse";
 export * from "./messageResponse";
 export * from "./paymentResponse";
+export * from "./postMessageRequest";
+export * from "./postMessageRequestType";
 export * from "./registerRequest";
 export * from "./registerRequestLanguage";
 export * from "./registerRequestRole";
+export * from "./registerTeamRequest";
 export * from "./sport";
 export * from "./timeSlot";
+export * from "./tournament";
+export * from "./tournamentDetail";
+export * from "./tournamentListResponse";
+export * from "./tournamentMatch";
+export * from "./tournamentMatchStatus";
+export * from "./tournamentStatus";
+export * from "./tournamentTeam";
+export * from "./updateMatchResultRequest";
+export * from "./updateMatchResultRequestStatus";
+export * from "./updateTournamentStatusRequest";
+export * from "./updateTournamentStatusRequestStatus";
 export * from "./updateUserRequest";
 export * from "./updateUserRequestLanguage";
 export * from "./user";
@@ -45,3 +77,5 @@ export * from "./userListResponse";
 export * from "./userRole";
 export * from "./venue";
 export * from "./venueListResponse";
+export * from "./venueManagerStats";
+export * from "./venueManagerStatsRevenueByMonthItem";

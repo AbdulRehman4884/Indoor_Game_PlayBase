@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Indoor Games Booking Platform API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 export interface HealthStatus {
   status: string;
@@ -276,6 +276,318 @@ export interface AdminStats {
   topVenues: AdminStatsTopVenuesItem[];
 }
 
+export interface Club {
+  id: number;
+  name: string;
+  description?: string | null;
+  sport: string;
+  city: string;
+  logoUrl?: string | null;
+  inviteCode: string;
+  ownerId: number;
+  memberCount: number;
+  isPublic: boolean;
+  createdAt: string;
+}
+
+export type ClubMemberRole =
+  (typeof ClubMemberRole)[keyof typeof ClubMemberRole];
+
+export const ClubMemberRole = {
+  owner: "owner",
+  manager: "manager",
+  member: "member",
+} as const;
+
+export interface ClubMember {
+  id: number;
+  clubId: number;
+  userId: number;
+  userName: string;
+  userEmail: string;
+  role: ClubMemberRole;
+  joinedAt: string;
+}
+
+export type ClubEventEventType =
+  (typeof ClubEventEventType)[keyof typeof ClubEventEventType];
+
+export const ClubEventEventType = {
+  practice: "practice",
+  match: "match",
+  tournament: "tournament",
+  other: "other",
+} as const;
+
+export interface ClubEvent {
+  id: number;
+  clubId: number;
+  title: string;
+  description?: string | null;
+  eventType: ClubEventEventType;
+  eventDate: string;
+  startTime: string;
+  endTime: string;
+  venueId?: number | null;
+  venueName?: string | null;
+  createdBy: number;
+  createdAt: string;
+}
+
+export interface ClubDetail {
+  club: Club;
+  members: ClubMember[];
+  events: ClubEvent[];
+  myRole?: string | null;
+}
+
+export interface ClubListResponse {
+  clubs: Club[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
+export interface CreateClubRequest {
+  name: string;
+  description?: string;
+  sport: string;
+  city: string;
+  logoUrl?: string;
+  isPublic?: boolean;
+}
+
+export interface JoinClubRequest {
+  inviteCode: string;
+}
+
+export type CreateClubEventRequestEventType =
+  (typeof CreateClubEventRequestEventType)[keyof typeof CreateClubEventRequestEventType];
+
+export const CreateClubEventRequestEventType = {
+  practice: "practice",
+  match: "match",
+  tournament: "tournament",
+  other: "other",
+} as const;
+
+export interface CreateClubEventRequest {
+  title: string;
+  description?: string;
+  eventType: CreateClubEventRequestEventType;
+  eventDate: string;
+  startTime: string;
+  endTime: string;
+  venueId?: number;
+  venueName?: string;
+}
+
+export type TournamentStatus =
+  (typeof TournamentStatus)[keyof typeof TournamentStatus];
+
+export const TournamentStatus = {
+  draft: "draft",
+  registration_open: "registration_open",
+  in_progress: "in_progress",
+  completed: "completed",
+  cancelled: "cancelled",
+} as const;
+
+export interface Tournament {
+  id: number;
+  name: string;
+  description?: string | null;
+  sport: string;
+  city: string;
+  venueId?: number | null;
+  venueName?: string | null;
+  organizerId: number;
+  maxTeams: number;
+  registeredTeams: number;
+  entryFee: number;
+  prizePool: number;
+  startDate: string;
+  endDate: string;
+  registrationDeadline: string;
+  status: TournamentStatus;
+  rules?: string | null;
+  isPublic: boolean;
+  createdAt: string;
+}
+
+export interface TournamentTeam {
+  id: number;
+  tournamentId: number;
+  teamName: string;
+  captainId: number;
+  captainName: string;
+  clubId?: number | null;
+  wins: number;
+  losses: number;
+  points: number;
+  registeredAt: string;
+}
+
+export type TournamentMatchStatus =
+  (typeof TournamentMatchStatus)[keyof typeof TournamentMatchStatus];
+
+export const TournamentMatchStatus = {
+  scheduled: "scheduled",
+  in_progress: "in_progress",
+  completed: "completed",
+  bye: "bye",
+} as const;
+
+export interface TournamentMatch {
+  id: number;
+  tournamentId: number;
+  round: number;
+  matchNumber: number;
+  team1Id?: number | null;
+  team1Name?: string | null;
+  team2Id?: number | null;
+  team2Name?: string | null;
+  winnerId?: number | null;
+  winnerName?: string | null;
+  team1Score?: number | null;
+  team2Score?: number | null;
+  scheduledDate?: string | null;
+  scheduledTime?: string | null;
+  venueId?: number | null;
+  venueName?: string | null;
+  status: TournamentMatchStatus;
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface TournamentDetail {
+  tournament: Tournament;
+  teams: TournamentTeam[];
+  matches: TournamentMatch[];
+  isRegistered: boolean;
+}
+
+export interface TournamentListResponse {
+  tournaments: Tournament[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
+export interface CreateTournamentRequest {
+  name: string;
+  description?: string;
+  sport: string;
+  city: string;
+  venueId?: number;
+  venueName?: string;
+  maxTeams?: number;
+  entryFee?: number;
+  prizePool?: number;
+  startDate: string;
+  endDate: string;
+  registrationDeadline: string;
+  rules?: string;
+  isPublic?: boolean;
+}
+
+export type UpdateTournamentStatusRequestStatus =
+  (typeof UpdateTournamentStatusRequestStatus)[keyof typeof UpdateTournamentStatusRequestStatus];
+
+export const UpdateTournamentStatusRequestStatus = {
+  draft: "draft",
+  registration_open: "registration_open",
+  in_progress: "in_progress",
+  completed: "completed",
+  cancelled: "cancelled",
+} as const;
+
+export interface UpdateTournamentStatusRequest {
+  status: UpdateTournamentStatusRequestStatus;
+}
+
+export interface RegisterTeamRequest {
+  teamName: string;
+  clubId?: number;
+}
+
+export type UpdateMatchResultRequestStatus =
+  (typeof UpdateMatchResultRequestStatus)[keyof typeof UpdateMatchResultRequestStatus];
+
+export const UpdateMatchResultRequestStatus = {
+  scheduled: "scheduled",
+  in_progress: "in_progress",
+  completed: "completed",
+  bye: "bye",
+} as const;
+
+export interface UpdateMatchResultRequest {
+  team1Score?: number;
+  team2Score?: number;
+  winnerId?: number;
+  winnerName?: string;
+  status: UpdateMatchResultRequestStatus;
+  scheduledDate?: string;
+  scheduledTime?: string;
+}
+
+export type CommunityMessageType =
+  (typeof CommunityMessageType)[keyof typeof CommunityMessageType];
+
+export const CommunityMessageType = {
+  announcement: "announcement",
+  chat: "chat",
+} as const;
+
+export interface CommunityMessage {
+  id: number;
+  type: CommunityMessageType;
+  content: string;
+  authorId: number;
+  authorName: string;
+  authorRole: string;
+  isPinned: boolean;
+  clubId?: number | null;
+  createdAt: string;
+}
+
+export interface MessageListResponse {
+  messages: CommunityMessage[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
+export type PostMessageRequestType =
+  (typeof PostMessageRequestType)[keyof typeof PostMessageRequestType];
+
+export const PostMessageRequestType = {
+  announcement: "announcement",
+  chat: "chat",
+} as const;
+
+export interface PostMessageRequest {
+  content: string;
+  type?: PostMessageRequestType;
+  clubId?: number;
+}
+
+export type VenueManagerStatsRevenueByMonthItem = {
+  month: string;
+  revenue: number;
+};
+
+export interface VenueManagerStats {
+  totalVenues: number;
+  totalBookings: number;
+  totalRevenue: number;
+  pendingBookings: number;
+  confirmedBookings: number;
+  todayBookings: number;
+  recentBookings: Booking[];
+  revenueByMonth: VenueManagerStatsRevenueByMonthItem[];
+}
+
 export type ListVenuesParams = {
   sport?: string;
   city?: string;
@@ -290,20 +602,9 @@ export type GetVenueAvailabilityParams = {
 };
 
 export type ListBookingsParams = {
-  status?: ListBookingsStatus;
+  status?: string;
   page?: number;
 };
-
-export type ListBookingsStatus =
-  (typeof ListBookingsStatus)[keyof typeof ListBookingsStatus];
-
-export const ListBookingsStatus = {
-  pending: "pending",
-  confirmed: "confirmed",
-  cancelled: "cancelled",
-  completed: "completed",
-  checked_in: "checked_in",
-} as const;
 
 export type ListAllBookingsParams = {
   status?: string;
@@ -314,4 +615,29 @@ export type ListAllBookingsParams = {
 export type ListAllUsersParams = {
   page?: number;
   search?: string;
+};
+
+export type ListClubsParams = {
+  sport?: string;
+  city?: string;
+  search?: string;
+  page?: number;
+};
+
+export type ListTournamentsParams = {
+  sport?: string;
+  city?: string;
+  status?: string;
+  page?: number;
+};
+
+export type ListCommunityMessagesParams = {
+  page?: number;
+  clubId?: number;
+};
+
+export type GetVenueManagerBookingsParams = {
+  venueId?: number;
+  status?: string;
+  page?: number;
 };

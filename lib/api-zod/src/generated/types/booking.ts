@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Indoor Games Booking Platform API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import type { BookingPaymentStatus } from "./bookingPaymentStatus";
 import type { BookingStatus } from "./bookingStatus";
