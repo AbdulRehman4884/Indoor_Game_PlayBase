@@ -1,0 +1,92 @@
+Indoor Games Platform Requirements (Summary)
+Executive Summary: This document outlines the core requirements for an indoor games booking platform. It defines the main system modules, user roles, key user stories, primary user flows, and MVP prioritization. The focus is on clarity and implementation: each module has a brief purpose, each user role is defined, user stories illustrate desired functionality, and flows map step-by-step interactions. A 3-month MVP plan with module priorities and effort estimates is provided (including Urdu localization in the UI).
+Core Modules
+Module	Purpose	Priority	Effort
+Authentication & Profile	Handle user sign-up/login, profiles (including Urdu/English UI).	Must-have	S
+Venue/Facility Catalog	List venues and facilities with details (location, equipment).	Must-have	M
+Search & Discovery	Allow users to find venues by sport, date, location.	Must-have	M
+Booking & Scheduling	Reserve courts/tables at specific times; manage availability.	Must-have	L
+Payment Processing	Handle payments/refunds, deposits, and cancellations.	Must-have	M
+Check-In/Access	Enable users to check in (QR or code) upon arrival at venue.	Must-have	M
+Club/Team Management	Create and manage clubs/teams; schedule team events.	Nice-to-have	M
+Tournament Management	Create and run tournaments (brackets, scheduling, results).	Nice-to-have	M
+Notifications	Send booking confirmations, reminders, and alerts.	Must-have	S
+Admin Dashboard	Venue owners view bookings, revenue, analytics; manage system.	Must-have	M
+Reviews & Ratings	Allow users to rate and review venues or events.	Nice-to-have	S
+Localization (Urdu/EN)	Provide multi-language support (especially Urdu).	Must-have	S
+(Priority: Must-have = MVP; Nice-to-have = after MVP)
+User Roles
+•	Visitor (Guest): Browses venues; can register/login.
+•	Registered Player/User: Searches venues, books play, and checks in.
+•	Club/Team Manager: Creates and manages clubs/teams and events.
+•	Tournament Organizer: Creates tournaments and manages matches.
+•	Venue Manager/Owner: Manages venue info, availability, and oversees bookings.
+•	System Admin: Manages all content, users, and system settings.
+Key User Stories (by Module)
+Authentication & Profile:
+- As a Visitor, I want to sign up with email/phone so that I can book courts.
+- As a User, I want to log in and log out so that my account is secure.
+- As a User, I want to edit my profile (name, photo, language preference) so that my information is up to date.
+Venue Catalog & Search:
+- As a Player, I want to search venues by sport/city so that I can find a nearby place to play.
+- As a Player, I want to filter by date/time and sport so that only available slots are shown.
+- As a Player, I want to view venue details (photos, equipment, amenities) so that I can choose a venue confidently.
+Booking & Scheduling:
+- As a Player, I want to select a time slot and book it so that I reserve a court.
+- As a Player, I want to see real-time availability to avoid double-bookings.
+- As a Player, I want to cancel or reschedule a booking (if allowed) so I can change plans.
+Payment Processing:
+- As a Player, I want to pay online for my booking so that my spot is confirmed.
+- As a Player, I want to receive an invoice/receipt after payment.
+- As an Admin, I want to set pricing and cancellation fees so that policies are applied.
+Check-In/Access:
+- As a Player, I want to check in at the venue (via QR code or button) so that the system knows I arrived.
+- As a Player, I want a confirmation when check-in is successful.
+Club/Team Management:
+- As a Club Manager, I want to create a club and invite members so that we can organize together.
+- As a Club Member, I want to join an existing club by code or invitation.
+- As a Club Manager, I want to schedule club practice or events so members know about them.
+Tournament Management:
+- As an Organizer, I want to create a tournament and set rules/dates so that players can register.
+- As an Organizer, I want to publish match schedules and manage results so participants know outcomes.
+- As a User, I want to register my team or me for a tournament so that I can compete.
+Notifications:
+- As a Player, I want to receive email/SMS confirmations and reminders about my booking.
+- As a Admin, I want to send announcements (e.g. event updates) to users.
+Admin Dashboard:
+- As an Admin, I want to add/edit/remove venues and facilities.
+- As an Admin, I want to view all bookings and revenue reports so I can track performance.
+- As a Venue Manager, I want to block off maintenance times so they cannot be booked.
+Reviews & Ratings:
+- As a Player, I want to leave a rating and comment for a venue after playing.
+- As a Future Player, I want to read reviews to decide if the venue is good.
+Main User Flows
+Flow	Key Steps (high-level)
+Discover & Book	1. Open app → 2. Search by sport/location/date → 3. Select venue → 4. View availability calendar → 5. Choose slot & players → 6. Confirm booking → 7. Pay & receive confirmation.
+Check-In	1. Open app at venue → 2. Go to "My Bookings" → 3. Select today's booking → 4. Tap "Check In" → 5. Scan QR code or tap to confirm at venue → 6. System marks attendance and shows success.
+Create/Manage Club	1. Login → 2. Navigate to “Clubs” → 3. Click “Create Club” (enter name/description) → 4. Invite members → 5. Post club events (practices/matches) → 6. Manage members (approve requests, set roles).
+Create/Run Tournament	1. Login → 2. Go to “Tournaments” → 3. Click “Create Tournament” (enter details: name, date, rules) → 4. Add teams/players or open registration → 5. Generate schedule/bracket → 6. Publish tournament → 7. Update scores after matches.
+Admin/Venue Mgmt	1. Login as Admin/Venue manager → 2. Go to Admin Dashboard → 3. Add or edit Venue details (location, courts, pricing) → 4. Set facility availability (working hours, blocked times) → 5. View/manage all bookings (approve, cancel) → 6. Monitor analytics (utilization, revenue).
+(Urdu Localization: All UI text can be switched to Urdu; e.g. menu items and notifications are bilingual.)
+MVP Prioritization & Effort
+•	Must-have (MVP): Authentication, Venue Catalog, Search, Booking, Payment, Check-in, Notifications, Admin Dashboard, Basic Localization.
+•	Nice-to-have: Club/Team Management, Tournament Management (basic), Reviews/Ratings.
+•	Post-MVP: Chat/Community features, Advanced tournaments (brackets), Membership tiers, Ad/Promos.
+Effort Estimates (T-shirt sizes) and suggested scope for 3-month MVP: - Auth/Profile: S (basic email/signup + Urdu support).
+- Venue Catalog: M (CRUD venue info, images).
+- Search/Discovery: M (filter by city/sport/date).
+- Booking/Scheduling: L (slot selection, conflict checks).
+- Payment: M (gateway integration).
+- Check-In: M (QR/code scan and confirm).
+- Notifications: S (email/SMS template).
+- Admin Dashboard: M (view bookings, manage venues).
+- Club Management: M (basic create/join).
+- Tournament: M (basic create/register).
+- Reviews: S (optional simple ratings).
+3-Month MVP Focus: Most effort goes to booking flow and core user actions (searching, booking, payment, check-in). Secondary focus on minimal community modules (club/tournament creation) and admin. Localization (Urdu support) should be enabled from start.
+timeline
+    title 3-Month MVP Plan (Apr–Jun 2026)
+    2026-04 : Sprint 1 – Setup core (Auth, Venue DB, Search)
+    2026-05 : Sprint 2 – Booking flow (Booking, Payment, Check-in)
+    2026-06 : Sprint 3 – Community & Admin (Club, Tournament, Admin Dashboard, Notifications)
+________________________________________

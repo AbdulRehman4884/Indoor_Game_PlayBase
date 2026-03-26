@@ -1,0 +1,73 @@
+import { Switch, Route, Router as WouterRouter } from "wouter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Layout } from "@/components/layout";
+
+// Pages
+import Home from "@/pages/home";
+import AuthPage from "@/pages/auth";
+import VenuesSearch from "@/pages/venues";
+import VenueDetail from "@/pages/venue-detail";
+import BookingFlow from "@/pages/booking";
+import Payment from "@/pages/payment";
+import MyBookings from "@/pages/my-bookings";
+import CheckIn from "@/pages/check-in";
+import Profile from "@/pages/profile";
+import AdminDashboard from "@/pages/admin/dashboard";
+import AdminVenues from "@/pages/admin/venues";
+import NotFound from "@/pages/not-found";
+
+// Global fetch interceptor to inject JWT Auth Token
+const originalFetch = window.fetch;
+window.fetch = async (input, init) => {
+  const token = localStorage.getItem('auth_token');
+  if (token && typeof input === 'string' && input.startsWith('/api')) {
+    init = init || {};
+    init.headers = {
+      ...init.headers,
+      Authorization: `Bearer ${token}`
+    };
+  }
+  return originalFetch(input, init);
+};
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+function Router() {
+  return (
+    <Layout>
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/auth" component={AuthPage} />
+        <Route path="/venues" component={VenuesSearch} />
+        <Route path="/venues/:id" component={VenueDetail} />
+        <Route path="/book/:id" component={BookingFlow} />
+        <Route path="/payment/:id" component={Payment} />
+        <Route path="/bookings" component={MyBookings} />
+        <Route path="/checkin" component={CheckIn} />
+        <Route path="/profile" component={Profile} />
+        <Route path="/admin" component={AdminDashboard} />
+        <Route path="/admin/venues" component={AdminVenues} />
+        <Route component={NotFound} />
+      </Switch>
+    </Layout>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+        <Router />
+      </WouterRouter>
+    </QueryClientProvider>
+  );
+}
+
+export default App;
