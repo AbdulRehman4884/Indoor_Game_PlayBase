@@ -9,6 +9,7 @@ import VenuesSearch from "@/pages/venues";
 import VenueDetail from "@/pages/venue-detail";
 import BookingFlow from "@/pages/booking";
 import Payment from "@/pages/payment";
+import SplitPayPage from "@/pages/split-pay";
 import MyBookings from "@/pages/my-bookings";
 import CheckIn from "@/pages/check-in";
 import Profile from "@/pages/profile";
@@ -24,18 +25,18 @@ import CommunityPage from "@/pages/community";
 import VenueManagerDashboard from "@/pages/venue-manager/index";
 import VenueManagerBookingsPage from "@/pages/venue-manager/bookings";
 import VenueManagerVenuesPage from "@/pages/venue-manager/venues";
+import OwnerLandingPage from "@/pages/owner";
 import NotFound from "@/pages/not-found";
 
-// Global fetch interceptor to inject JWT Auth Token
+// Global fetch interceptor to inject JWT Auth Token.
+// Must merge with `new Headers()` — spreading a Headers instance drops Content-Type and breaks JSON bodies.
 const originalFetch = window.fetch;
 window.fetch = async (input, init) => {
-  const token = localStorage.getItem('auth_token');
-  if (token && typeof input === 'string' && input.startsWith('/api')) {
-    init = init || {};
-    init.headers = {
-      ...init.headers,
-      Authorization: `Bearer ${token}`
-    };
+  const token = localStorage.getItem("auth_token");
+  if (token && typeof input === "string" && input.startsWith("/api")) {
+    const headers = new Headers(init?.headers);
+    headers.set("Authorization", `Bearer ${token}`);
+    init = { ...init, headers };
   }
   return originalFetch(input, init);
 };
@@ -55,10 +56,12 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/auth" component={AuthPage} />
+        <Route path="/owner" component={OwnerLandingPage} />
         <Route path="/venues" component={VenuesSearch} />
         <Route path="/venues/:id" component={VenueDetail} />
         <Route path="/book/:id" component={BookingFlow} />
         <Route path="/payment/:id" component={Payment} />
+        <Route path="/split-pay" component={SplitPayPage} />
         <Route path="/bookings" component={MyBookings} />
         <Route path="/checkin" component={CheckIn} />
         <Route path="/profile" component={Profile} />

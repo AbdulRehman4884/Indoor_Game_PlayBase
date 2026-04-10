@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { tournamentsTable, tournamentTeamsTable, tournamentMatchesTable, usersTable } from "@workspace/db/schema";
 import { eq, and, sql, desc } from "drizzle-orm";
 import { requireAuth, type AuthRequest } from "../lib/auth.js";
+import { assertJsonBody } from "../lib/json-body.js";
 
 const router = Router();
 
@@ -19,6 +20,10 @@ router.get("/", async (req, res) => {
     if (sport) all = all.filter(t => t.sport.toLowerCase().includes(sport.toLowerCase()));
     if (city) all = all.filter(t => t.city.toLowerCase().includes(city.toLowerCase()));
     if (status) all = all.filter(t => t.status === status);
+    const { kind } = req.query as Record<string, string>;
+    if (kind === "league" || kind === "tournament") {
+      all = all.filter((t) => (t.competitionKind || "tournament") === kind);
+    }
 
     const total = all.length;
     const tournaments = all.slice(offset, offset + limitNum);
@@ -31,21 +36,60 @@ router.get("/", async (req, res) => {
 
 router.post("/", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const { name, description, sport, city, venueId, venueName, maxTeams, entryFee, prizePool, startDate, endDate, registrationDeadline, rules, isPublic } = req.body;
+    const body = assertJsonBody(req, res);
+    if (!body) return;
+    const {
+      name,
+      description,
+      sport,
+      city,
+      venueId,
+      venueName,
+      maxTeams,
+      entryFee,
+      prizePool,
+      startDate,
+      endDate,
+      registrationDeadline,
+      rules,
+      isPublic,
+      competitionKind,
+    } = body;
 
-    if (!name || !sport || !city || !startDate || !endDate || !registrationDeadline) {
+    if (
+      typeof name !== "string" ||
+      !name.trim() ||
+      typeof sport !== "string" ||
+      !sport.trim() ||
+      typeof city !== "string" ||
+      !city.trim() ||
+      typeof startDate !== "string" ||
+      typeof endDate !== "string" ||
+      typeof registrationDeadline !== "string"
+    ) {
       res.status(400).json({ error: "Validation error", message: "Required fields missing" });
       return;
     }
 
+    const kind = competitionKind === "league" ? "league" : "tournament";
+
     const [tournament] = await db.insert(tournamentsTable).values({
-      name, description, sport, city, venueId, venueName,
+      name: name.trim(),
+      description: typeof description === "string" ? description : null,
+      sport: sport.trim(),
+      city: city.trim(),
+      venueId: typeof venueId === "number" ? venueId : null,
+      venueName: typeof venueName === "string" ? venueName : null,
       organizerId: req.user!.userId,
-      maxTeams: maxTeams || 8,
-      entryFee: entryFee || 0,
-      prizePool: prizePool || 0,
-      startDate, endDate, registrationDeadline,
-      rules, isPublic: isPublic !== false,
+      maxTeams: typeof maxTeams === "number" ? maxTeams : 8,
+      entryFee: typeof entryFee === "number" ? entryFee : 0,
+      prizePool: typeof prizePool === "number" ? prizePool : 0,
+      startDate,
+      endDate,
+      registrationDeadline,
+      rules: typeof rules === "string" ? rules : null,
+      isPublic: isPublic !== false,
+      competitionKind: kind,
       status: "registration_open",
     }).returning();
 
@@ -86,7 +130,9 @@ router.get("/:tournamentId", async (req: AuthRequest, res) => {
 router.patch("/:tournamentId", requireAuth, async (req: AuthRequest, res) => {
   try {
     const tid = parseInt(req.params.tournamentId, 10);
-    const { status } = req.body;
+    const body = assertJsonBody(req, res);
+    if (!body) return;
+    const { status } = body;
 
     const [tournament] = await db.select().from(tournamentsTable).where(eq(tournamentsTable.id, tid)).limit(1);
     if (!tournament) { res.status(404).json({ error: "Not found" }); return; }
@@ -95,7 +141,7 @@ router.patch("/:tournamentId", requireAuth, async (req: AuthRequest, res) => {
     }
 
     const [updated] = await db.update(tournamentsTable)
-      .set({ status, updatedAt: new Date() })
+      .set({ status: status as typeof tournament.status, updatedAt: new Date() })
       .where(eq(tournamentsTable.id, tid)).returning();
 
     res.json(updated);
@@ -108,7 +154,14 @@ router.patch("/:tournamentId", requireAuth, async (req: AuthRequest, res) => {
 router.post("/:tournamentId/register", requireAuth, async (req: AuthRequest, res) => {
   try {
     const tid = parseInt(req.params.tournamentId, 10);
-    const { teamName, clubId } = req.body;
+    const body = assertJsonBody(req, res);
+    if (!body) return;
+    const teamName = typeof body.teamName === "string" ? body.teamName.trim() : "";
+    const clubId = typeof body.clubId === "number" ? body.clubId : null;
+    if (!teamName) {
+      res.status(400).json({ error: "Validation error", message: "teamName is required" });
+      return;
+    }
 
     const [tournament] = await db.select().from(tournamentsTable).where(eq(tournamentsTable.id, tid)).limit(1);
     if (!tournament) { res.status(404).json({ error: "Not found" }); return; }
@@ -126,8 +179,11 @@ router.post("/:tournamentId/register", requireAuth, async (req: AuthRequest, res
       .where(eq(usersTable.id, req.user!.userId)).limit(1);
 
     const [team] = await db.insert(tournamentTeamsTable).values({
-      tournamentId: tid, teamName, captainId: req.user!.userId,
-      captainName: user?.name || "Unknown", clubId,
+      tournamentId: tid,
+      teamName,
+      captainId: req.user!.userId,
+      captainName: user?.name || "Unknown",
+      clubId,
     }).returning();
 
     await db.update(tournamentsTable)
@@ -218,10 +274,29 @@ router.patch("/:tournamentId/matches/:matchId", requireAuth, async (req: AuthReq
       res.status(403).json({ error: "Forbidden" }); return;
     }
 
-    const { team1Score, team2Score, winnerId, winnerName, status, scheduledDate, scheduledTime } = req.body;
+    const b = assertJsonBody(req, res);
+    if (!b) return;
+    const {
+      team1Score,
+      team2Score,
+      winnerId,
+      winnerName,
+      status,
+      scheduledDate,
+      scheduledTime,
+    } = b;
 
     const [updated] = await db.update(tournamentMatchesTable)
-      .set({ team1Score, team2Score, winnerId, winnerName, status, scheduledDate, scheduledTime, updatedAt: new Date() })
+      .set({
+        team1Score: team1Score as number | null | undefined,
+        team2Score: team2Score as number | null | undefined,
+        winnerId: winnerId as number | null | undefined,
+        winnerName: winnerName as string | null | undefined,
+        status: status as (typeof tournamentMatchesTable.$inferSelect)["status"],
+        scheduledDate: scheduledDate as string | null | undefined,
+        scheduledTime: scheduledTime as string | null | undefined,
+        updatedAt: new Date(),
+      })
       .where(and(eq(tournamentMatchesTable.id, mid), eq(tournamentMatchesTable.tournamentId, tid)))
       .returning();
 

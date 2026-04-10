@@ -338,6 +338,74 @@ paths:
               schema:
                 $ref: "#/components/schemas/Booking"
 
+  /payments/split/setup:
+    post:
+      operationId: setupSplitPayment
+      tags: [payments]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetupSplitPaymentRequest"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SplitPaymentSetupResponse"
+
+  /payments/split/booking/{bookingId}:
+    get:
+      operationId: getSplitPaymentStatus
+      tags: [payments]
+      parameters:
+        - { name: bookingId, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SplitPaymentStatusResponse"
+
+  /payments/split/initiate-share:
+    post:
+      operationId: initiateSplitSharePayment
+      tags: [payments]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InitiateSplitShareRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SplitSharePaymentResponse"
+
+  /payments/split/confirm-share:
+    post:
+      operationId: confirmSplitSharePayment
+      tags: [payments]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmSplitShareRequest"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SplitShareConfirmResponse"
+
   /admin/stats:
     get:
       operationId: getAdminStats
@@ -868,6 +936,16 @@ components:
         icon: { type: string }
       required: [id, name, nameUr, icon]
 
+    VenueCourt:
+      type: object
+      properties:
+        name: { type: string }
+        sports:
+          type: array
+          items: { type: string }
+        pricePerHour: { type: number, nullable: true }
+      required: [name, sports]
+
     Venue:
       type: object
       properties:
@@ -887,6 +965,10 @@ components:
         images:
           type: array
           items: { type: string }
+        courts:
+          type: array
+          items:
+            $ref: "#/components/schemas/VenueCourt"
         rating: { type: number, nullable: true }
         reviewCount: { type: integer }
         isActive: { type: boolean }
@@ -926,6 +1008,10 @@ components:
         images:
           type: array
           items: { type: string }
+        courts:
+          type: array
+          items:
+            $ref: "#/components/schemas/VenueCourt"
         openTime: { type: string }
         closeTime: { type: string }
         isActive: { type: boolean }
@@ -961,7 +1047,7 @@ components:
           enum: [pending, confirmed, cancelled, completed, checked_in]
         paymentStatus:
           type: string
-          enum: [unpaid, paid, refunded]
+          enum: [unpaid, partial, paid, refunded]
         qrCode: { type: string, nullable: true }
         checkInTime: { type: string, format: date-time, nullable: true }
         cancellationReason: { type: string, nullable: true }
@@ -1020,6 +1106,7 @@ components:
         currency: { type: string }
         status: { type: string }
         redirectUrl: { type: string, nullable: true }
+        gatewayHint: { type: string }
       required: [paymentId, bookingId, amount, currency, status]
 
     ConfirmPaymentRequest:
@@ -1028,6 +1115,92 @@ components:
         paymentId: { type: string }
         bookingId: { type: integer }
       required: [paymentId, bookingId]
+
+    SetupSplitPaymentRequest:
+      type: object
+      properties:
+        bookingId: { type: integer }
+        splitCount: { type: integer, minimum: 2, maximum: 4 }
+        localGateway:
+          type: string
+          enum: [jazzcash, easypaisa, mobile_wallet, card, bank_transfer]
+      required: [bookingId, splitCount]
+
+    SplitPaymentShare:
+      type: object
+      properties:
+        shareIndex: { type: integer }
+        amount: { type: number }
+        inviteToken: { type: string }
+        status: { type: string, enum: [pending, paid] }
+      required: [shareIndex, amount, inviteToken, status]
+
+    SplitPaymentSetupResponse:
+      type: object
+      properties:
+        bookingId: { type: integer }
+        splitCount: { type: integer }
+        localGateway: { type: string }
+        shares:
+          type: array
+          items:
+            $ref: "#/components/schemas/SplitPaymentShare"
+      required: [bookingId, splitCount, localGateway, shares]
+
+    SplitPaymentStatusResponse:
+      type: object
+      properties:
+        bookingId: { type: integer }
+        totalAmount: { type: number }
+        paymentStatus:
+          type: string
+          enum: [unpaid, partial, paid, refunded]
+        shares:
+          type: array
+          items:
+            $ref: "#/components/schemas/SplitPaymentShare"
+      required: [bookingId, totalAmount, paymentStatus, shares]
+
+    InitiateSplitShareRequest:
+      type: object
+      properties:
+        inviteToken: { type: string }
+        paymentMethod:
+          type: string
+          enum: [jazzcash, easypaisa, mobile_wallet, card, bank_transfer]
+      required: [inviteToken]
+
+    SplitSharePaymentResponse:
+      type: object
+      properties:
+        paymentId: { type: string }
+        bookingId: { type: integer }
+        shareIndex: { type: integer }
+        amount: { type: number }
+        currency: { type: string }
+        status: { type: string }
+        redirectUrl: { type: string, nullable: true }
+        gatewayHint: { type: string }
+      required: [paymentId, bookingId, shareIndex, amount, currency, status, gatewayHint]
+
+    ConfirmSplitShareRequest:
+      type: object
+      properties:
+        inviteToken: { type: string }
+        paymentId: { type: string }
+      required: [inviteToken, paymentId]
+
+    SplitShareConfirmResponse:
+      type: object
+      properties:
+        sharePaid: { type: boolean }
+        allPaid: { type: boolean }
+        alreadyPaid: { type: boolean }
+        booking:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/Booking"
+      required: [sharePaid, allPaid, alreadyPaid]
 
     AdminStats:
       type: object

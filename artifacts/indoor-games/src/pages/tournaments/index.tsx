@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "wouter";
+import { useState, useEffect } from "react";
+import { Link, useSearch } from "wouter";
 import { useListTournaments } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/primitives";
@@ -16,10 +16,22 @@ const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
 
 export default function TournamentsPage() {
   const { isAuthenticated } = useAuth();
+  const search = useSearch();
   const [sport, setSport] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [kindFilter, setKindFilter] = useState<"" | "tournament" | "league">("");
 
-  const { data, isLoading } = useListTournaments({ sport, status: statusFilter });
+  useEffect(() => {
+    const q = new URLSearchParams(search);
+    const s = q.get("status");
+    if (s) setStatusFilter(s);
+  }, [search]);
+
+  const { data, isLoading } = useListTournaments({
+    sport,
+    status: statusFilter,
+    ...(kindFilter ? { kind: kindFilter } : {}),
+  });
   const tournaments = data?.tournaments || [];
 
   return (
@@ -30,7 +42,7 @@ export default function TournamentsPage() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div>
               <h1 className="font-display font-black text-4xl md:text-5xl text-white mb-2">
-                TOURNA<span className="text-primary">MENTS</span>
+                TOURNA<span className="text-primary">MENTS</span> & LEAGUES
               </h1>
               <p className="text-muted-foreground text-lg">Compete, win, and claim glory</p>
             </div>
@@ -60,6 +72,18 @@ export default function TournamentsPage() {
             <option value="in_progress">In Progress</option>
             <option value="completed">Completed</option>
           </select>
+          <select
+            value={kindFilter}
+            onChange={(e) => {
+              const v = e.target.value;
+              setKindFilter(v === "" ? "" : (v as "tournament" | "league"));
+            }}
+            className="bg-card border border-border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary"
+          >
+            <option value="">Tournaments & leagues</option>
+            <option value="tournament">Tournaments only</option>
+            <option value="league">Leagues only</option>
+          </select>
         </div>
 
         {isLoading ? (
@@ -69,7 +93,7 @@ export default function TournamentsPage() {
         ) : tournaments.length === 0 ? (
           <div className="text-center py-20">
             <Trophy className="w-16 h-16 text-muted-foreground/30 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-muted-foreground mb-2">No tournaments found</h3>
+            <h3 className="text-xl font-bold text-muted-foreground mb-2">No competitions found</h3>
             {isAuthenticated && (
               <Link href="/tournaments/create"><Button className="mt-4"><Plus className="w-4 h-4 mr-2" /> Create one</Button></Link>
             )}
@@ -83,11 +107,22 @@ export default function TournamentsPage() {
                 <motion.div key={t.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
                   <Link href={`/tournaments/${t.id}`}>
                     <div className="bg-card border border-border rounded-2xl p-6 hover:border-primary/50 transition-all hover:-translate-y-1 cursor-pointer group">
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center">
+                      <div className="flex items-start justify-between mb-4 gap-2">
+                        <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center shrink-0">
                           <Trophy className="w-6 h-6 text-primary" />
                         </div>
-                        <span className={`text-xs font-bold px-3 py-1 rounded-full ${status.color}`}>{status.label}</span>
+                        <div className="flex flex-col items-end gap-1">
+                          {(t.competitionKind || "tournament") === "league" ? (
+                            <span className="text-xs font-bold px-3 py-1 rounded-full text-cyan-300 bg-cyan-400/10">
+                              League
+                            </span>
+                          ) : (
+                            <span className="text-xs font-bold px-3 py-1 rounded-full text-primary/90 bg-primary/10">
+                              Tournament
+                            </span>
+                          )}
+                          <span className={`text-xs font-bold px-3 py-1 rounded-full ${status.color}`}>{status.label}</span>
+                        </div>
                       </div>
 
                       <h3 className="font-display font-black text-xl text-white mb-1 group-hover:text-primary transition-colors">{t.name}</h3>

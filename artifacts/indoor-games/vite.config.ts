@@ -1,75 +1,83 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
-const rawPort = process.env.PORT;
+const rootDir = path.resolve(import.meta.dirname);
 
-if (!rawPort) {
-  throw new Error(
-    "PORT environment variable is required but was not provided.",
-  );
-}
+export default defineConfig(async ({ mode }) => {
+  const fileEnv = loadEnv(mode, rootDir, "");
+  const rawPort = fileEnv.PORT ?? process.env.PORT ?? "23476";
+  const port = Number(rawPort);
+  if (Number.isNaN(port) || port <= 0) {
+    throw new Error(`Invalid PORT value: "${rawPort}"`);
+  }
 
-const port = Number(rawPort);
+  const basePath = fileEnv.BASE_PATH ?? process.env.BASE_PATH ?? "/";
+  const rawApiPort =
+    fileEnv.API_PORT ??
+    fileEnv.API_SERVER_PORT ??
+    process.env.API_PORT ??
+    process.env.API_SERVER_PORT ??
+    "8080";
+  const apiPort = Number(rawApiPort);
+  if (Number.isNaN(apiPort) || apiPort <= 0) {
+    throw new Error(`Invalid API_PORT value: "${rawApiPort}"`);
+  }
 
-if (Number.isNaN(port) || port <= 0) {
-  throw new Error(`Invalid PORT value: "${rawPort}"`);
-}
-
-const basePath = process.env.BASE_PATH;
-
-if (!basePath) {
-  throw new Error(
-    "BASE_PATH environment variable is required but was not provided.",
-  );
-}
-
-export default defineConfig({
-  base: basePath,
-  plugins: [
-    react(),
-    tailwindcss(),
-    runtimeErrorOverlay(),
-    ...(process.env.NODE_ENV !== "production" &&
-    process.env.REPL_ID !== undefined
+  const isReplit = process.env.REPL_ID !== undefined;
+  const replitPlugins =
+    mode !== "production" && isReplit
       ? [
-          await import("@replit/vite-plugin-cartographer").then((m) =>
-            m.cartographer({
-              root: path.resolve(import.meta.dirname, ".."),
-            }),
-          ),
-          await import("@replit/vite-plugin-dev-banner").then((m) =>
-            m.devBanner(),
-          ),
+          (await import("@replit/vite-plugin-cartographer")).cartographer({
+            root: path.resolve(rootDir, ".."),
+          }),
+          (await import("@replit/vite-plugin-dev-banner")).devBanner(),
         ]
-      : []),
-  ],
-  resolve: {
-    alias: {
-      "@": path.resolve(import.meta.dirname, "src"),
-      "@assets": path.resolve(import.meta.dirname, "..", "..", "attached_assets"),
+      : [];
+
+  return {
+    base: basePath,
+    plugins: [
+      react(),
+      tailwindcss(),
+      ...(isReplit ? [runtimeErrorOverlay()] : []),
+      ...replitPlugins,
+    ],
+    resolve: {
+      alias: {
+        "@": path.resolve(rootDir, "src"),
+        "@assets": path.resolve(rootDir, "..", "..", "attached_assets"),
+      },
+      dedupe: ["react", "react-dom"],
     },
-    dedupe: ["react", "react-dom"],
-  },
-  root: path.resolve(import.meta.dirname),
-  build: {
-    outDir: path.resolve(import.meta.dirname, "dist/public"),
-    emptyOutDir: true,
-  },
-  server: {
-    port,
-    host: "0.0.0.0",
-    allowedHosts: true,
-    fs: {
-      strict: true,
-      deny: ["**/.*"],
+    root: rootDir,
+    build: {
+      outDir: path.resolve(rootDir, "dist/public"),
+      emptyOutDir: true,
     },
-  },
-  preview: {
-    port,
-    host: "0.0.0.0",
-    allowedHosts: true,
-  },
+    server: {
+      port,
+      strictPort: true,
+      host: "0.0.0.0",
+      allowedHosts: true,
+      proxy: {
+        "/api": {
+          target: `http://127.0.0.1:${apiPort}`,
+          changeOrigin: true,
+        },
+      },
+      fs: {
+        strict: true,
+        deny: ["**/.git/**"],
+      },
+    },
+    preview: {
+      port,
+      strictPort: true,
+      host: "0.0.0.0",
+      allowedHosts: true,
+    },
+  };
 });

@@ -6,6 +6,12 @@
  * OpenAPI spec version: 0.2.0
  */
 
+export interface VenueCourt {
+  name: string;
+  sports: string[];
+  pricePerHour?: number | null;
+}
+
 export interface Venue {
   id: number;
   name: string;
@@ -17,6 +23,7 @@ export interface Venue {
   pricePerHour: number;
   imageUrl?: string | null;
   images: string[];
+  courts?: VenueCourt[];
   rating?: number | null;
   reviewCount: number;
   isActive: boolean;

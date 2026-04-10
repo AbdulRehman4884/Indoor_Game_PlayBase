@@ -10,6 +10,7 @@ import clubsRouter from "./clubs.js";
 import tournamentsRouter from "./tournaments.js";
 import communityRouter from "./community.js";
 import venueManagerRouter from "./venue-manager.js";
+import notificationsRouter from "./notifications.js";
 
 const router = Router();
 
@@ -24,5 +25,6 @@ router.use("/clubs", clubsRouter);
 router.use("/tournaments", tournamentsRouter);
 router.use("/community", communityRouter);
 router.use("/venue-manager", venueManagerRouter);
+router.use("/notifications", notificationsRouter);
 
 export default router;

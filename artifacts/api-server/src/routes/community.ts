@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { communityMessagesTable, usersTable } from "@workspace/db/schema";
 import { eq, isNull, desc } from "drizzle-orm";
 import { requireAuth, requireRole, type AuthRequest } from "../lib/auth.js";
+import { assertJsonBody } from "../lib/json-body.js";
 
 const router = Router();
 
@@ -33,8 +34,12 @@ router.get("/messages", async (req: AuthRequest, res) => {
 
 router.post("/messages", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const { content, type, clubId } = req.body;
-    if (!content?.trim()) {
+    const body = assertJsonBody(req, res);
+    if (!body) return;
+    const content = typeof body.content === "string" ? body.content : "";
+    const type = body.type;
+    const clubId = body.clubId;
+    if (!content.trim()) {
       res.status(400).json({ error: "Validation error", message: "content is required" });
       return;
     }
@@ -50,7 +55,7 @@ router.post("/messages", requireAuth, async (req: AuthRequest, res) => {
       authorId: req.user!.userId,
       authorName: user?.name || req.user!.email,
       authorRole: req.user!.role,
-      clubId: clubId || null,
+      clubId: typeof clubId === "number" ? clubId : null,
     }).returning();
 
     res.status(201).json(message);

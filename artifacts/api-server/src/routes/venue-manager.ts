@@ -21,7 +21,7 @@ function formatBooking(booking: typeof bookingsTable.$inferSelect, venue?: typeo
   };
 }
 
-router.get("/venues", requireAuth, requireRole("venue_manager", "admin"), async (req: AuthRequest, res) => {
+router.get("/venues", requireAuth, requireRole("venue_manager"), async (req: AuthRequest, res) => {
   try {
     const venues = await db.select().from(venuesTable)
       .where(eq(venuesTable.ownerId, req.user!.userId))
@@ -33,7 +33,7 @@ router.get("/venues", requireAuth, requireRole("venue_manager", "admin"), async 
   }
 });
 
-router.get("/bookings", requireAuth, requireRole("venue_manager", "admin"), async (req: AuthRequest, res) => {
+router.get("/bookings", requireAuth, requireRole("venue_manager"), async (req: AuthRequest, res) => {
   try {
     const { venueId, status, page = "1" } = req.query as Record<string, string>;
     const pageNum = parseInt(page, 10) || 1;
@@ -75,7 +75,7 @@ router.get("/bookings", requireAuth, requireRole("venue_manager", "admin"), asyn
   }
 });
 
-router.get("/stats", requireAuth, requireRole("venue_manager", "admin"), async (req: AuthRequest, res) => {
+router.get("/stats", requireAuth, requireRole("venue_manager"), async (req: AuthRequest, res) => {
   try {
     const myVenues = await db.select().from(venuesTable)
       .where(eq(venuesTable.ownerId, req.user!.userId));

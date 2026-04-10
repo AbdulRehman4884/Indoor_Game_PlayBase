@@ -55,8 +55,9 @@ export function useAuth() {
     user,
     token,
     isAuthenticated: !!token && !!user,
-    isAdmin: user?.role === 'admin',
-    isVenueManager: user?.role === 'venue_manager' || user?.role === 'admin',
+    isAdmin: user?.role === "admin",
+    /** Venue portal: only venue_manager (super admin uses /admin, not /venue-manager) */
+    isVenueManager: user?.role === "venue_manager",
     setToken,
     setUser,
     logout

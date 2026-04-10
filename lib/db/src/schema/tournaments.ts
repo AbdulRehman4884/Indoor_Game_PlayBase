@@ -27,6 +27,8 @@ export const tournamentsTable = pgTable("tournaments", {
   registrationDeadline: text("registration_deadline").notNull(),
   status: tournamentStatusEnum("status").notNull().default("draft"),
   rules: text("rules"),
+  /** tournament | league — same table, different UX / filters */
+  competitionKind: text("competition_kind").notNull().default("tournament"),
   isPublic: boolean("is_public").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),

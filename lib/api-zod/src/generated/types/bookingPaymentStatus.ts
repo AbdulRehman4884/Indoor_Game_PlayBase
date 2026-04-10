@@ -11,6 +11,7 @@ export type BookingPaymentStatus =
 
 export const BookingPaymentStatus = {
   unpaid: "unpaid",
+  partial: "partial",
   paid: "paid",
   refunded: "refunded",
 } as const;

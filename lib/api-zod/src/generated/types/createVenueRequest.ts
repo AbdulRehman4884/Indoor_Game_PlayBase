@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.2.0
  */
 
+import type { VenueCourt } from "./venue";
+
 export interface CreateVenueRequest {
   name: string;
   description?: string;
@@ -16,6 +18,7 @@ export interface CreateVenueRequest {
   pricePerHour: number;
   imageUrl?: string;
   images?: string[];
+  courts?: VenueCourt[];
   openTime?: string;
   closeTime?: string;
   isActive?: boolean;

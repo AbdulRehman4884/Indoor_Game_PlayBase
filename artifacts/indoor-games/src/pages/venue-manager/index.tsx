@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/primitives";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { motion } from "framer-motion";
-import { Building2, Calendar, DollarSign, TrendingUp, Plus, ClipboardList, AlertCircle, CheckCircle, Clock } from "lucide-react";
+import { Building2, Calendar, DollarSign, TrendingUp, Plus, ClipboardList, AlertCircle, CheckCircle, Clock, Trophy } from "lucide-react";
 
 const STATUS_COLOR: Record<string, string> = {
   pending: "text-yellow-400 bg-yellow-400/10",
@@ -53,7 +53,13 @@ export default function VenueManagerDashboard() {
               </h1>
               <p className="text-muted-foreground mt-1">Welcome back, {user?.name}</p>
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
+              <Link href="/tournaments/create">
+                <Button variant="outline"><Trophy className="w-4 h-4 mr-2" /> New tournament</Button>
+              </Link>
+              <Link href="/tournaments/create?kind=league">
+                <Button variant="outline"><Trophy className="w-4 h-4 mr-2" /> New league</Button>
+              </Link>
               <Link href="/venue-manager/bookings">
                 <Button variant="outline"><ClipboardList className="w-4 h-4 mr-2" /> Bookings</Button>
               </Link>

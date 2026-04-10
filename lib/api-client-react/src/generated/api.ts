@@ -696,6 +696,11 @@ export const createVenue = async (
   createVenueRequest: CreateVenueRequest,
   options?: RequestInit,
 ): Promise<Venue> => {
+  if (createVenueRequest == null || typeof createVenueRequest !== "object") {
+    return Promise.reject(
+      new TypeError("createVenue: request body is required"),
+    );
+  }
   return customFetch<Venue>(getCreateVenueUrl(), {
     ...options,
     method: "POST",
@@ -734,9 +739,11 @@ export const getCreateVenueMutationOptions = <
     Awaited<ReturnType<typeof createVenue>>,
     { data: BodyType<CreateVenueRequest> }
   > = (props) => {
-    const { data } = props ?? {};
-
-    return createVenue(data, requestOptions);
+    const payload =
+      props != null && typeof props === "object" && "data" in props
+        ? (props as { data: CreateVenueRequest }).data
+        : (props as unknown as CreateVenueRequest | undefined);
+    return createVenue(payload as CreateVenueRequest, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -855,6 +862,11 @@ export const updateVenue = async (
   createVenueRequest: CreateVenueRequest,
   options?: RequestInit,
 ): Promise<Venue> => {
+  if (createVenueRequest == null || typeof createVenueRequest !== "object") {
+    return Promise.reject(
+      new TypeError("updateVenue: request body is required"),
+    );
+  }
   return customFetch<Venue>(getUpdateVenueUrl(venueId), {
     ...options,
     method: "PUT",
@@ -1210,6 +1222,11 @@ export const createBooking = async (
   createBookingRequest: CreateBookingRequest,
   options?: RequestInit,
 ): Promise<Booking> => {
+  if (createBookingRequest == null || typeof createBookingRequest !== "object") {
+    return Promise.reject(
+      new TypeError("createBooking: request body is required"),
+    );
+  }
   return customFetch<Booking>(getCreateBookingUrl(), {
     ...options,
     method: "POST",
@@ -1248,9 +1265,11 @@ export const getCreateBookingMutationOptions = <
     Awaited<ReturnType<typeof createBooking>>,
     { data: BodyType<CreateBookingRequest> }
   > = (props) => {
-    const { data } = props ?? {};
-
-    return createBooking(data, requestOptions);
+    const payload =
+      props != null && typeof props === "object" && "data" in props
+        ? (props as { data: CreateBookingRequest }).data
+        : (props as unknown as CreateBookingRequest | undefined);
+    return createBooking(payload as CreateBookingRequest, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -2021,6 +2040,11 @@ export const createClub = async (
   createClubRequest: CreateClubRequest,
   options?: RequestInit,
 ): Promise<Club> => {
+  if (createClubRequest == null || typeof createClubRequest !== "object") {
+    return Promise.reject(
+      new TypeError("createClub: request body is required"),
+    );
+  }
   return customFetch<Club>(getCreateClubUrl(), {
     ...options,
     method: "POST",
@@ -2059,9 +2083,11 @@ export const getCreateClubMutationOptions = <
     Awaited<ReturnType<typeof createClub>>,
     { data: BodyType<CreateClubRequest> }
   > = (props) => {
-    const { data } = props ?? {};
-
-    return createClub(data, requestOptions);
+    const payload =
+      props != null && typeof props === "object" && "data" in props
+        ? (props as { data: CreateClubRequest }).data
+        : (props as unknown as CreateClubRequest | undefined);
+    return createClub(payload as CreateClubRequest, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -2809,6 +2835,11 @@ export const createTournament = async (
   createTournamentRequest: CreateTournamentRequest,
   options?: RequestInit,
 ): Promise<Tournament> => {
+  if (createTournamentRequest == null || typeof createTournamentRequest !== "object") {
+    return Promise.reject(
+      new TypeError("createTournament: request body is required"),
+    );
+  }
   return customFetch<Tournament>(getCreateTournamentUrl(), {
     ...options,
     method: "POST",
@@ -2847,9 +2878,11 @@ export const getCreateTournamentMutationOptions = <
     Awaited<ReturnType<typeof createTournament>>,
     { data: BodyType<CreateTournamentRequest> }
   > = (props) => {
-    const { data } = props ?? {};
-
-    return createTournament(data, requestOptions);
+    const payload =
+      props != null && typeof props === "object" && "data" in props
+        ? (props as { data: CreateTournamentRequest }).data
+        : (props as unknown as CreateTournamentRequest | undefined);
+    return createTournament(payload as CreateTournamentRequest, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
@@ -3415,6 +3448,11 @@ export const postCommunityMessage = async (
   postMessageRequest: PostMessageRequest,
   options?: RequestInit,
 ): Promise<CommunityMessage> => {
+  if (postMessageRequest == null || typeof postMessageRequest !== "object") {
+    return Promise.reject(
+      new TypeError("postCommunityMessage: request body is required"),
+    );
+  }
   return customFetch<CommunityMessage>(getPostCommunityMessageUrl(), {
     ...options,
     method: "POST",
@@ -3453,9 +3491,11 @@ export const getPostCommunityMessageMutationOptions = <
     Awaited<ReturnType<typeof postCommunityMessage>>,
     { data: BodyType<PostMessageRequest> }
   > = (props) => {
-    const { data } = props ?? {};
-
-    return postCommunityMessage(data, requestOptions);
+    const payload =
+      props != null && typeof props === "object" && "data" in props
+        ? (props as { data: PostMessageRequest }).data
+        : (props as unknown as PostMessageRequest | undefined);
+    return postCommunityMessage(payload as PostMessageRequest, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };

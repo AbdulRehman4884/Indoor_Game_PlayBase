@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { useState, useEffect } from "react";
+import { Link, useLocation, useSearch } from "wouter";
 import { useCreateTournament } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/primitives";
@@ -8,14 +8,23 @@ import { ArrowLeft, Trophy } from "lucide-react";
 export default function CreateTournamentPage() {
   const { isAuthenticated } = useAuth();
   const [, navigate] = useLocation();
+  const search = useSearch();
   const [form, setForm] = useState({
     name: "", sport: "", city: "", description: "", venueName: "",
     maxTeams: 8, entryFee: 0, prizePool: 0,
     startDate: "", endDate: "", registrationDeadline: "",
     rules: "", isPublic: true,
+    competitionKind: "tournament" as "tournament" | "league",
   });
   const [error, setError] = useState("");
   const createMutation = useCreateTournament();
+
+  useEffect(() => {
+    const kind = new URLSearchParams(search).get("kind");
+    if (kind === "league" || kind === "tournament") {
+      setForm((f) => ({ ...f, competitionKind: kind }));
+    }
+  }, [search]);
 
   if (!isAuthenticated) {
     return (
@@ -58,16 +67,33 @@ export default function CreateTournamentPage() {
               <Trophy className="w-7 h-7 text-primary" />
             </div>
             <div>
-              <h1 className="font-display font-black text-3xl text-white">CREATE TOURNAMENT</h1>
-              <p className="text-muted-foreground">Organize your own competition</p>
+              <h1 className="font-display font-black text-3xl text-white">CREATE COMPETITION</h1>
+              <p className="text-muted-foreground">Tournament or league — your choice</p>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label className="block text-sm font-bold text-muted-foreground mb-2">Tournament Name *</label>
+              <label className="block text-sm font-bold text-muted-foreground mb-2">Name *</label>
               <input type="text" placeholder="e.g. Karachi Badminton Open 2026" value={form.name}
                 onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className={inputClass} />
+            </div>
+
+            <div>
+              <label className="block text-sm font-bold text-muted-foreground mb-2">Type *</label>
+              <select
+                value={form.competitionKind}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    competitionKind: e.target.value as "tournament" | "league",
+                  }))
+                }
+                className={inputClass}
+              >
+                <option value="tournament">Tournament (knockout / cup style)</option>
+                <option value="league">League (round-robin / season)</option>
+              </select>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -75,7 +101,7 @@ export default function CreateTournamentPage() {
                 <label className="block text-sm font-bold text-muted-foreground mb-2">Sport *</label>
                 <select value={form.sport} onChange={e => setForm(f => ({ ...f, sport: e.target.value }))} className={inputClass}>
                   <option value="">Select Sport</option>
-                  {["Cricket", "Badminton", "Football", "Basketball", "Squash", "Snooker", "Tennis", "Volleyball"].map(s => (
+                  {["Cricket", "Badminton", "Football", "Basketball", "Squash", "Snooker", "Tennis", "Volleyball", "Padel", "Table tennis"].map(s => (
                     <option key={s} value={s.toLowerCase()}>{s}</option>
                   ))}
                 </select>
@@ -151,7 +177,7 @@ export default function CreateTournamentPage() {
             {error && <p className="text-destructive text-sm font-bold bg-destructive/10 rounded-xl px-4 py-3">{error}</p>}
 
             <Button type="submit" className="w-full py-4" disabled={createMutation.isPending}>
-              {createMutation.isPending ? "Creating..." : "Create Tournament"}
+              {createMutation.isPending ? "Creating..." : "Create"}
             </Button>
           </form>
         </div>

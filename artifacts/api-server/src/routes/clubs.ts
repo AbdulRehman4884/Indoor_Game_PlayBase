@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { clubsTable, clubMembersTable, clubEventsTable, usersTable } from "@workspace/db/schema";
 import { eq, and, ilike, desc, or, sql } from "drizzle-orm";
 import { requireAuth, type AuthRequest } from "../lib/auth.js";
+import { assertJsonBody } from "../lib/json-body.js";
 import crypto from "crypto";
 
 const router = Router();
@@ -36,7 +37,10 @@ router.get("/my", requireAuth, async (req: AuthRequest, res) => {
       .where(eq(clubMembersTable.userId, req.user!.userId));
 
     const clubIds = memberships.map(m => m.clubId);
-    if (clubIds.length === 0) return res.json([]);
+    if (clubIds.length === 0) {
+      res.json([]);
+      return;
+    }
 
     const clubs = await db.select().from(clubsTable)
       .where(sql`${clubsTable.id} = ANY(${clubIds})`);
@@ -50,7 +54,10 @@ router.get("/my", requireAuth, async (req: AuthRequest, res) => {
 
 router.post("/join", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const { inviteCode } = req.body;
+    const body = assertJsonBody(req, res);
+    if (!body) return;
+    const inviteCode =
+      typeof body.inviteCode === "string" ? body.inviteCode.trim() : "";
     if (!inviteCode) {
       res.status(400).json({ error: "Validation error", message: "inviteCode is required" });
       return;
@@ -81,7 +88,14 @@ router.post("/join", requireAuth, async (req: AuthRequest, res) => {
 
 router.post("/", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const { name, description, sport, city, logoUrl, isPublic } = req.body;
+    const body = assertJsonBody(req, res);
+    if (!body) return;
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const sport = typeof body.sport === "string" ? body.sport.trim() : "";
+    const city = typeof body.city === "string" ? body.city.trim() : "";
+    const description = typeof body.description === "string" ? body.description : undefined;
+    const logoUrl = typeof body.logoUrl === "string" ? body.logoUrl : undefined;
+    const isPublic = body.isPublic;
     if (!name || !sport || !city) {
       res.status(400).json({ error: "Validation error", message: "name, sport, city are required" });
       return;
@@ -89,8 +103,14 @@ router.post("/", requireAuth, async (req: AuthRequest, res) => {
 
     const inviteCode = crypto.randomBytes(4).toString("hex").toUpperCase();
     const [club] = await db.insert(clubsTable).values({
-      name, description, sport, city, logoUrl,
-      inviteCode, ownerId: req.user!.userId, isPublic: isPublic !== false,
+      name,
+      description,
+      sport,
+      city,
+      logoUrl,
+      inviteCode,
+      ownerId: req.user!.userId,
+      isPublic: isPublic !== false,
     }).returning();
 
     await db.insert(clubMembersTable).values({ clubId: club.id, userId: req.user!.userId, role: "owner" });
@@ -153,9 +173,18 @@ router.put("/:clubId", requireAuth, async (req: AuthRequest, res) => {
       res.status(403).json({ error: "Forbidden" }); return;
     }
 
-    const { name, description, sport, city, logoUrl, isPublic } = req.body;
+    const b = assertJsonBody(req, res);
+    if (!b) return;
     const [updated] = await db.update(clubsTable)
-      .set({ name, description, sport, city, logoUrl, isPublic, updatedAt: new Date() })
+      .set({
+        name: typeof b.name === "string" ? b.name : club.name,
+        description: typeof b.description === "string" ? b.description : club.description,
+        sport: typeof b.sport === "string" ? b.sport : club.sport,
+        city: typeof b.city === "string" ? b.city : club.city,
+        logoUrl: typeof b.logoUrl === "string" ? b.logoUrl : club.logoUrl,
+        isPublic: typeof b.isPublic === "boolean" ? b.isPublic : club.isPublic,
+        updatedAt: new Date(),
+      })
       .where(eq(clubsTable.id, clubId)).returning();
 
     res.json(updated);
@@ -219,11 +248,21 @@ router.get("/:clubId/events", async (req, res) => {
 router.post("/:clubId/events", requireAuth, async (req: AuthRequest, res) => {
   try {
     const clubId = parseInt(req.params.clubId, 10);
-    const { title, description, eventType, eventDate, startTime, endTime, venueId, venueName } = req.body;
+    const body = assertJsonBody(req, res);
+    if (!body) return;
+    const { title, description, eventType, eventDate, startTime, endTime, venueId, venueName } = body;
 
     const [event] = await db.insert(clubEventsTable).values({
-      clubId, title, description, eventType: eventType || "practice",
-      eventDate, startTime, endTime, venueId, venueName, createdBy: req.user!.userId,
+      clubId,
+      title: title as string,
+      description: description as string | undefined,
+      eventType: (eventType as string) || "practice",
+      eventDate: eventDate as string,
+      startTime: startTime as string,
+      endTime: endTime as string,
+      venueId: venueId as number | undefined,
+      venueName: venueName as string | undefined,
+      createdBy: req.user!.userId,
     }).returning();
 
     res.status(201).json(event);

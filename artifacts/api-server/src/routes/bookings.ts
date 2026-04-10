@@ -3,6 +3,8 @@ import { db } from "@workspace/db";
 import { bookingsTable, venuesTable } from "@workspace/db/schema";
 import { eq, and, sql, desc } from "drizzle-orm";
 import { requireAuth, type AuthRequest } from "../lib/auth.js";
+import { assertJsonBody } from "../lib/json-body.js";
+import { notifyUser } from "../lib/notify.js";
 import crypto from "crypto";
 
 const router = Router();
@@ -71,9 +73,21 @@ router.get("/", requireAuth, async (req: AuthRequest, res) => {
 
 router.post("/", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const { venueId, sport, bookingDate, startTime, endTime } = req.body;
+    const body = assertJsonBody(req, res);
+    if (!body) return;
+    const venueIdRaw = body.venueId;
+    const venueId =
+      typeof venueIdRaw === "number"
+        ? venueIdRaw
+        : typeof venueIdRaw === "string"
+          ? parseInt(venueIdRaw, 10)
+          : NaN;
+    const sport = typeof body.sport === "string" ? body.sport : "";
+    const bookingDate = typeof body.bookingDate === "string" ? body.bookingDate : "";
+    const startTime = typeof body.startTime === "string" ? body.startTime : "";
+    const endTime = typeof body.endTime === "string" ? body.endTime : "";
 
-    if (!venueId || !sport || !bookingDate || !startTime || !endTime) {
+    if (!Number.isFinite(venueId) || !sport || !bookingDate || !startTime || !endTime) {
       res.status(400).json({ error: "Validation error", message: "All fields are required" });
       return;
     }
@@ -120,6 +134,13 @@ router.post("/", requireAuth, async (req: AuthRequest, res) => {
       qrCode,
     }).returning();
 
+    await notifyUser(
+      req.user!.userId,
+      "Booking created",
+      `Complete payment for ${venue.name} on ${bookingDate} — PKR ${totalAmount}.`,
+      "booking",
+    );
+
     res.status(201).json(formatBooking(booking, venue));
   } catch (err) {
     req.log.error(err, "Create booking error");
@@ -153,7 +174,9 @@ router.get("/:bookingId", requireAuth, async (req: AuthRequest, res) => {
 router.patch("/:bookingId", requireAuth, async (req: AuthRequest, res) => {
   try {
     const bookingId = parseInt(req.params.bookingId, 10);
-    const { reason } = req.body;
+    const body = assertJsonBody(req, res);
+    if (!body) return;
+    const reason = typeof body.reason === "string" ? body.reason : undefined;
 
     const [booking] = await db.select().from(bookingsTable).where(eq(bookingsTable.id, bookingId)).limit(1);
 
@@ -187,7 +210,9 @@ router.patch("/:bookingId", requireAuth, async (req: AuthRequest, res) => {
 router.post("/:bookingId/checkin", requireAuth, async (req: AuthRequest, res) => {
   try {
     const bookingId = parseInt(req.params.bookingId, 10);
-    const { qrCode } = req.body;
+    const body = assertJsonBody(req, res);
+    if (!body) return;
+    const qrCode = typeof body.qrCode === "string" ? body.qrCode : "";
 
     const [booking] = await db.select().from(bookingsTable).where(eq(bookingsTable.id, bookingId)).limit(1);
 

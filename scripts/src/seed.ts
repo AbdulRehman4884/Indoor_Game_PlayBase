@@ -1,5 +1,6 @@
 import { db } from "@workspace/db";
 import { sportsTable, venuesTable, usersTable } from "@workspace/db/schema";
+import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
 async function seed() {
@@ -16,6 +17,7 @@ async function seed() {
     { name: "Tennis", nameUr: "ٹینس", icon: "🎾" },
     { name: "Squash", nameUr: "اسکواش", icon: "🎯" },
     { name: "Snooker", nameUr: "سنوکر", icon: "🎱" },
+    { name: "Padel", nameUr: "پیڈل", icon: "🟩" },
   ]).returning();
   console.log(`✓ Seeded ${sports.length} sports`);
 
@@ -56,6 +58,9 @@ async function seed() {
     console.log("✓ Users already exist, skipping");
   }
 
+  const [sarahUser] = await db.select().from(usersTable).where(eq(usersTable.email, "sarah@example.com")).limit(1);
+  const managerOwnerId = sarahUser?.id ?? null;
+
   // Seed venues
   await db.delete(venuesTable);
   const venues = await db.insert(venuesTable).values([
@@ -69,11 +74,16 @@ async function seed() {
       pricePerHour: 2500,
       imageUrl: "/images/hero-bg.png",
       images: ["/images/hero-bg.png"],
+      courts: [
+        { name: "Indoor cricket arena", sports: ["cricket"], pricePerHour: 3500 },
+        { name: "Racket hall", sports: ["badminton", "table tennis", "squash"], pricePerHour: null },
+      ],
       rating: 4.8,
       reviewCount: 124,
       isActive: true,
       openTime: "06:00",
       closeTime: "22:00",
+      ownerId: managerOwnerId,
     },
     {
       name: "Lahore Game Zone",
@@ -85,11 +95,13 @@ async function seed() {
       pricePerHour: 2000,
       imageUrl: "/images/hero-bg.png",
       images: ["/images/hero-bg.png"],
+      courts: [],
       rating: 4.6,
       reviewCount: 89,
       isActive: true,
       openTime: "07:00",
       closeTime: "23:00",
+      ownerId: managerOwnerId,
     },
     {
       name: "Islamabad Indoor Arena",
@@ -101,6 +113,7 @@ async function seed() {
       pricePerHour: 3000,
       imageUrl: "/images/hero-bg.png",
       images: ["/images/hero-bg.png"],
+      courts: [],
       rating: 4.9,
       reviewCount: 201,
       isActive: true,
@@ -117,6 +130,7 @@ async function seed() {
       pricePerHour: 1500,
       imageUrl: "/images/hero-bg.png",
       images: ["/images/hero-bg.png"],
+      courts: [],
       rating: 4.3,
       reviewCount: 45,
       isActive: true,
@@ -133,6 +147,7 @@ async function seed() {
       pricePerHour: 1200,
       imageUrl: "/images/hero-bg.png",
       images: ["/images/hero-bg.png"],
+      courts: [],
       rating: 4.7,
       reviewCount: 67,
       isActive: true,
@@ -149,6 +164,7 @@ async function seed() {
       pricePerHour: 1800,
       imageUrl: "/images/hero-bg.png",
       images: ["/images/hero-bg.png"],
+      courts: [],
       rating: 4.5,
       reviewCount: 112,
       isActive: true,

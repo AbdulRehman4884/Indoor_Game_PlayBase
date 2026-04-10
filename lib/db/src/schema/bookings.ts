@@ -10,7 +10,12 @@ export const bookingStatusEnum = pgEnum("booking_status", [
   "checked_in",
 ]);
 
-export const paymentStatusEnum = pgEnum("payment_status", ["unpaid", "paid", "refunded"]);
+export const paymentStatusEnum = pgEnum("payment_status", [
+  "unpaid",
+  "partial",
+  "paid",
+  "refunded",
+]);
 
 export const bookingsTable = pgTable("bookings", {
   id: serial("id").primaryKey(),

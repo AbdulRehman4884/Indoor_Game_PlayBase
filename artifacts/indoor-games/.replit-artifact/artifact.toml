@@ -15,10 +15,10 @@ paths = [ "/" ]
 localPort = 23476
 
 [services.development]
-run = "pnpm --filter @workspace/indoor-games run dev"
+run = "npm run dev -w @workspace/indoor-games"
 
 [services.production]
-build = [ "pnpm", "--filter", "@workspace/indoor-games", "run", "build" ]
+build = [ "npm", "run", "build", "-w", "@workspace/indoor-games" ]
 publicDir = "artifacts/indoor-games/dist/public"
 serve = "static"
 

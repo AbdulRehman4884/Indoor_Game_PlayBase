@@ -41,6 +41,8 @@ export interface RegisterRequest {
   phone?: string;
   /** @minLength 6 */
   password: string;
+  /** Server maps venue_owner / venue_manager → venue_manager; omit for player */
+  accountType?: "player" | "venue_owner" | "venue_manager";
   role?: RegisterRequestRole;
   language?: RegisterRequestLanguage;
 }
@@ -110,6 +112,12 @@ export interface Sport {
   icon: string;
 }
 
+export interface VenueCourt {
+  name: string;
+  sports: string[];
+  pricePerHour: number | null;
+}
+
 export interface Venue {
   id: number;
   name: string;
@@ -121,6 +129,7 @@ export interface Venue {
   pricePerHour: number;
   imageUrl?: string | null;
   images: string[];
+  courts?: VenueCourt[];
   rating?: number | null;
   reviewCount: number;
   isActive: boolean;
@@ -147,6 +156,7 @@ export interface CreateVenueRequest {
   pricePerHour: number;
   imageUrl?: string;
   images?: string[];
+  courts?: VenueCourt[];
   openTime?: string;
   closeTime?: string;
   isActive?: boolean;
@@ -174,6 +184,7 @@ export type BookingPaymentStatus =
 
 export const BookingPaymentStatus = {
   unpaid: "unpaid",
+  partial: "partial",
   paid: "paid",
   refunded: "refunded",
 } as const;
@@ -244,6 +255,7 @@ export interface PaymentResponse {
   currency: string;
   status: string;
   redirectUrl?: string | null;
+  gatewayHint?: string;
 }
 
 export interface ConfirmPaymentRequest {
@@ -411,6 +423,8 @@ export interface Tournament {
   registrationDeadline: string;
   status: TournamentStatus;
   rules?: string | null;
+  /** tournament | league */
+  competitionKind?: string | null;
   isPublic: boolean;
   createdAt: string;
 }
@@ -489,6 +503,7 @@ export interface CreateTournamentRequest {
   registrationDeadline: string;
   rules?: string;
   isPublic?: boolean;
+  competitionKind?: "tournament" | "league";
 }
 
 export type UpdateTournamentStatusRequestStatus =
@@ -629,6 +644,7 @@ export type ListTournamentsParams = {
   city?: string;
   status?: string;
   page?: number;
+  kind?: "tournament" | "league";
 };
 
 export type ListCommunityMessagesParams = {

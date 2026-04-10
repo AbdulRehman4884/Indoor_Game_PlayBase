@@ -1,6 +1,13 @@
-import { pgTable, serial, text, real, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, real, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
+
+/** Per-court / per-area config: e.g. "Court A" cricket, "Court B" padel + badminton, optional hourly rate */
+export type VenueCourtConfig = {
+  name: string;
+  sports: string[];
+  pricePerHour: number | null;
+};
 
 export const venuesTable = pgTable("venues", {
   id: serial("id").primaryKey(),
@@ -13,6 +20,7 @@ export const venuesTable = pgTable("venues", {
   pricePerHour: real("price_per_hour").notNull(),
   imageUrl: text("image_url"),
   images: text("images").array().notNull().default([]),
+  courts: jsonb("courts").$type<VenueCourtConfig[]>().notNull().default([]),
   rating: real("rating"),
   reviewCount: integer("review_count").notNull().default(0),
   isActive: boolean("is_active").notNull().default(true),

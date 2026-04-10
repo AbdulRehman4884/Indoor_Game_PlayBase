@@ -6,6 +6,7 @@ import { Button } from "./ui/primitives";
 import { Dumbbell, User as UserIcon, LogOut, Menu, Globe, Trophy, Users, MessageSquare, Building2, LayoutDashboard, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
+import { NotificationBell } from "@/components/notification-bell";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { t, lang, setLang, dir } = useTranslation();
@@ -78,6 +79,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
             {isAuthenticated ? (
               <div className="flex items-center gap-3">
+                <NotificationBell />
                 <Link href="/profile" className="flex items-center gap-2 text-sm font-bold hover:text-primary transition-colors">
                   <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center border border-border">
                     {user?.avatarUrl ? <img src={user.avatarUrl} className="w-full h-full rounded-full object-cover" alt="" /> : <UserIcon className="w-4 h-4" />}
@@ -127,13 +129,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 })}
                 <div className="h-px bg-white/10 my-2" />
                 <div className="flex items-center justify-between p-3">
-                  <span className="font-bold text-muted-foreground">Language / زبان</span>
+                  <span className="font-bold text-muted-foreground">Language</span>
                   <Button variant="outline" size="sm" onClick={toggleLang}>
-                    {lang === 'en' ? 'اردو' : 'English'}
+                    {lang === "en" ? "Urdu" : "English"}
                   </Button>
                 </div>
                 {isAuthenticated ? (
                   <>
+                    <div className="flex justify-end px-3 pb-1">
+                      <NotificationBell />
+                    </div>
                     <Link href="/profile" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3 p-3 font-bold text-primary rounded-xl hover:bg-white/5">
                       <UserIcon className="w-5 h-5" /> {t("nav.profile")}
                     </Link>
@@ -171,6 +176,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Link href="/clubs" className="hover:text-white transition-colors">Clubs</Link>
             <Link href="/tournaments" className="hover:text-white transition-colors">Tournaments</Link>
             <Link href="/community" className="hover:text-white transition-colors">Community</Link>
+            <Link href="/owner" className="hover:text-white transition-colors">Venue owners</Link>
           </div>
           <p className="text-muted-foreground text-center mb-6 max-w-md mx-auto text-sm">
             The premier platform for finding and booking indoor sports venues in Pakistan.

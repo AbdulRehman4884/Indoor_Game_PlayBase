@@ -4,18 +4,40 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/primitives";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
-import { ArrowLeft, Building2, Plus, Edit3, Trash2, CheckCircle, MapPin, Clock, Star } from "lucide-react";
-import type { Venue } from "@workspace/api-client-react/src/generated/api.schemas";
+import { ArrowLeft, Building2, Plus, Edit3, Trash2, CheckCircle, MapPin, Clock, Layers } from "lucide-react";
+import type { Venue, VenueCourt } from "@workspace/api-client-react/src/generated/api.schemas";
 
-const SPORTS = ["Cricket", "Badminton", "Football", "Basketball", "Squash", "Snooker", "Tennis", "Volleyball"];
+const SPORTS = ["Cricket", "Badminton", "Football", "Basketball", "Squash", "Snooker", "Tennis", "Volleyball", "Padel", "Table tennis"];
 const AMENITIES = ["Parking", "Washroom", "Cafeteria", "WiFi", "AC", "Locker Room", "First Aid", "Security"];
 const CITIES = ["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Multan", "Peshawar", "Quetta"];
+
+type VenueCourtForm = { name: string; sports: string[]; pricePerHour: number | null };
 
 const EMPTY_FORM = {
   name: "", description: "", city: "", address: "",
   sports: [] as string[], amenities: [] as string[],
+  courts: [] as VenueCourtForm[],
   pricePerHour: 0, imageUrl: "", openTime: "08:00", closeTime: "22:00", isActive: true,
 };
+
+function normalizeCourtsForApi(rows: VenueCourtForm[]): VenueCourt[] {
+  return rows
+    .filter((c) => c.name.trim() && c.sports.length > 0)
+    .map((c) => ({
+      name: c.name.trim(),
+      sports: c.sports.map((s) => s.toLowerCase()),
+      pricePerHour:
+        c.pricePerHour === null ||
+        c.pricePerHour === undefined ||
+        !Number.isFinite(Number(c.pricePerHour))
+          ? null
+          : Number(c.pricePerHour),
+    }));
+}
+
+function hasCourtSports(rows: VenueCourtForm[]) {
+  return rows.some((c) => c.name.trim() && c.sports.length > 0);
+}
 
 export default function VenueManagerVenuesPage() {
   const { isVenueManager } = useAuth();
@@ -48,7 +70,12 @@ export default function VenueManagerVenuesPage() {
     setEditingVenue(venue);
     setForm({
       name: venue.name, description: venue.description || "", city: venue.city, address: venue.address,
-      sports: venue.sports, amenities: venue.amenities, pricePerHour: venue.pricePerHour,
+      sports: venue.sports.map((s) => s.toLowerCase()), amenities: venue.amenities, pricePerHour: venue.pricePerHour,
+      courts: (venue.courts ?? []).map((c) => ({
+        name: c.name,
+        sports: c.sports.map((s) => s.toLowerCase()),
+        pricePerHour: c.pricePerHour ?? null,
+      })),
       imageUrl: venue.imageUrl || "", openTime: venue.openTime, closeTime: venue.closeTime, isActive: venue.isActive,
     });
     setError("");
@@ -61,15 +88,21 @@ export default function VenueManagerVenuesPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (!form.name || !form.city || !form.address || form.sports.length === 0) {
-      setError("Name, city, address, and at least one sport are required");
+    if (!form.name || !form.city || !form.address) {
+      setError("Name, city, and address are required");
       return;
     }
+    if (form.sports.length === 0 && !hasCourtSports(form.courts)) {
+      setError("Add at least one venue sport, or define at least one court with a name and sports");
+      return;
+    }
+    const courtsPayload = normalizeCourtsForApi(form.courts);
+    const payload = { ...form, courts: courtsPayload };
     try {
       if (editingVenue) {
-        await updateMutation.mutateAsync({ venueId: editingVenue.id, data: form });
+        await updateMutation.mutateAsync({ venueId: editingVenue.id, data: payload });
       } else {
-        await createMutation.mutateAsync({ data: form });
+        await createMutation.mutateAsync({ data: payload });
       }
       setShowForm(false);
       refetch();
@@ -141,6 +174,15 @@ export default function VenueManagerVenuesPage() {
                     <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{venue.openTime}–{venue.closeTime}</span>
                     <span className="font-black text-primary">PKR {venue.pricePerHour.toLocaleString()}/hr</span>
                   </div>
+                  {(venue.courts?.length ?? 0) > 0 && (
+                    <div className="flex items-start gap-2 text-xs text-muted-foreground mb-2">
+                      <Layers className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                      <span>
+                        {venue.courts!.length} area{venue.courts!.length > 1 ? "s" : ""}:{" "}
+                        {venue.courts!.map((c) => `${c.name} (${c.sports.join(", ")})`).join(" · ")}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex flex-wrap gap-2 mb-4">
                     {venue.sports.map(s => (
                       <span key={s} className="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded-lg capitalize">{s}</span>
@@ -165,7 +207,7 @@ export default function VenueManagerVenuesPage() {
       <AnimatePresence>
         {showForm && (
           <div className="fixed inset-0 bg-black/70 z-50 overflow-y-auto">
-            <div className="min-h-screen flex items-start justify-center py-8 px-4">
+            <div className="min-h-screen flex items-start justify-center pt-16 pb-10 px-4">
               <motion.div
                 initial={{ opacity: 0, y: 40 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -219,7 +261,9 @@ export default function VenueManagerVenuesPage() {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-bold text-muted-foreground mb-2">Sports *</label>
+                    <label className="block text-sm font-bold text-muted-foreground mb-2">
+                      Venue sports <span className="font-normal text-muted-foreground/70">(or use courts below)</span>
+                    </label>
                     <div className="flex flex-wrap gap-2">
                       {SPORTS.map(s => (
                         <button
@@ -231,6 +275,130 @@ export default function VenueManagerVenuesPage() {
                         </button>
                       ))}
                     </div>
+                  </div>
+
+                  <div className="border border-border rounded-2xl p-5 space-y-4 bg-background/40">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <div className="text-sm font-bold text-white flex items-center gap-2">
+                          <Layers className="w-4 h-4 text-primary" />
+                          Courts / areas
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Different spaces (e.g. cricket cage, padel, badminton) with optional PKR/hr override
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          setForm((f) => ({
+                            ...f,
+                            courts: [...f.courts, { name: "", sports: [], pricePerHour: null }],
+                          }))
+                        }
+                      >
+                        <Plus className="w-4 h-4 mr-1" /> Add court
+                      </Button>
+                    </div>
+                    {form.courts.length === 0 ? (
+                      <p className="text-xs text-muted-foreground">Optional — add rows for multi-sport venues.</p>
+                    ) : (
+                      <div className="space-y-4">
+                        {form.courts.map((court, idx) => (
+                          <div key={idx} className="rounded-xl border border-border p-4 space-y-3">
+                            <div className="flex gap-2">
+                              <input
+                                type="text"
+                                placeholder="Court or area name (e.g. Padel Court 1)"
+                                value={court.name}
+                                onChange={(e) =>
+                                  setForm((f) => {
+                                    const courts = f.courts.map((c, i) =>
+                                      i === idx ? { ...c, name: e.target.value } : c,
+                                    );
+                                    return { ...f, courts };
+                                  })
+                                }
+                                className={inputClass}
+                              />
+                              <Button
+                                type="button"
+                                variant="danger"
+                                size="sm"
+                                className="shrink-0"
+                                onClick={() =>
+                                  setForm((f) => ({
+                                    ...f,
+                                    courts: f.courts.filter((_, i) => i !== idx),
+                                  }))
+                                }
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                            <div>
+                              <span className="text-xs font-bold text-muted-foreground">Sports on this court</span>
+                              <div className="flex flex-wrap gap-2 mt-2">
+                                {SPORTS.map((s) => {
+                                  const key = s.toLowerCase();
+                                  const on = court.sports.includes(key);
+                                  return (
+                                    <button
+                                      key={`${idx}-${s}`}
+                                      type="button"
+                                      onClick={() =>
+                                        setForm((f) => {
+                                          const courts = f.courts.map((c, i) =>
+                                            i === idx
+                                              ? { ...c, sports: toggleArrayItem(c.sports, key) }
+                                              : c,
+                                          );
+                                          return { ...f, courts };
+                                        })
+                                      }
+                                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors ${
+                                        on
+                                          ? "bg-primary text-white"
+                                          : "bg-card border border-border text-muted-foreground hover:border-primary/50"
+                                      }`}
+                                    >
+                                      {s}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                            <div>
+                              <label className="text-xs font-bold text-muted-foreground">Price / hr (PKR), optional</label>
+                              <input
+                                type="number"
+                                min={0}
+                                placeholder="Uses venue default if empty"
+                                value={court.pricePerHour === null ? "" : court.pricePerHour}
+                                onChange={(e) => {
+                                  const v = e.target.value;
+                                  setForm((f) => {
+                                    const courts = f.courts.map((c, i) =>
+                                      i === idx
+                                        ? {
+                                            ...c,
+                                            pricePerHour:
+                                              v === "" ? null : Math.max(0, parseInt(v, 10) || 0),
+                                          }
+                                        : c,
+                                    );
+                                    return { ...f, courts };
+                                  });
+                                }}
+                                className={`${inputClass} mt-1`}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   <div>

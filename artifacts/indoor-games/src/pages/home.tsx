@@ -1,9 +1,15 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useTranslation } from "@/lib/i18n";
-import { useListVenues, useListSports } from "@workspace/api-client-react";
+import {
+  useListVenues,
+  useListSports,
+  useListClubs,
+  useListTournaments,
+  useListCommunityMessages,
+} from "@workspace/api-client-react";
 import { Button, Input, Select, Card, CardContent } from "@/components/ui/primitives";
-import { MapPin, Calendar, Search, Star, Clock } from "lucide-react";
+import { MapPin, Calendar, Search, Star, Clock, Users, Trophy, MessageSquare, Radio } from "lucide-react";
 import { motion } from "framer-motion";
 import { formatCurrency } from "@/lib/utils";
 
@@ -16,6 +22,10 @@ export default function Home() {
 
   const { data: sports } = useListSports();
   const { data: venuesRes, isLoading } = useListVenues({ limit: 6 });
+  const { data: clubsRes } = useListClubs({ page: 1 });
+  const { data: tournamentsRes } = useListTournaments({ page: 1 });
+  const { data: liveTournamentsRes } = useListTournaments({ status: "in_progress", page: 1 });
+  const { data: communityRes } = useListCommunityMessages({ page: 1 });
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -210,6 +220,76 @@ export default function Home() {
                 </Link>
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Clubs, tournaments, live, community */}
+      <section className="py-24 border-t border-white/5">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-14 max-w-2xl mx-auto">
+            <h2 className="text-4xl font-black mb-3">{t("home.discover_title")}</h2>
+            <p className="text-muted-foreground text-lg">{t("home.discover_subtitle")}</p>
+            <div className="w-20 h-1.5 bg-primary mt-6 mx-auto rounded-full" />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+            <Link href="/venues" className="group">
+              <div className="h-full bg-card border border-white/10 hover:border-primary/40 rounded-2xl p-6 flex flex-col transition-all hover:-translate-y-1">
+                <MapPin className="w-10 h-10 text-primary mb-4" />
+                <h3 className="font-black text-lg text-white mb-2">{t("home.card_venues_title")}</h3>
+                <p className="text-sm text-muted-foreground flex-1 mb-4">{t("home.card_venues_desc")}</p>
+                <span className="text-primary text-sm font-bold">{t("home.open")} →</span>
+              </div>
+            </Link>
+
+            <Link href="/clubs" className="group">
+              <div className="h-full bg-card border border-white/10 hover:border-primary/40 rounded-2xl p-6 flex flex-col transition-all hover:-translate-y-1">
+                <Users className="w-10 h-10 text-primary mb-4" />
+                <h3 className="font-black text-lg text-white mb-2">{t("home.card_clubs_title")}</h3>
+                <p className="text-sm text-muted-foreground flex-1 mb-4">{t("home.card_clubs_desc")}</p>
+                <span className="text-muted-foreground text-xs font-bold mb-1">
+                  {clubsRes?.total ?? 0} clubs
+                </span>
+                <span className="text-primary text-sm font-bold">{t("home.open")} →</span>
+              </div>
+            </Link>
+
+            <Link href="/tournaments" className="group">
+              <div className="h-full bg-card border border-white/10 hover:border-primary/40 rounded-2xl p-6 flex flex-col transition-all hover:-translate-y-1">
+                <Trophy className="w-10 h-10 text-primary mb-4" />
+                <h3 className="font-black text-lg text-white mb-2">{t("home.card_tournaments_title")}</h3>
+                <p className="text-sm text-muted-foreground flex-1 mb-4">{t("home.card_tournaments_desc")}</p>
+                <span className="text-muted-foreground text-xs font-bold mb-1">
+                  {tournamentsRes?.total ?? 0} listed
+                </span>
+                <span className="text-primary text-sm font-bold">{t("home.open")} →</span>
+              </div>
+            </Link>
+
+            <Link href="/tournaments?status=in_progress" className="group">
+              <div className="h-full bg-card border border-amber-500/30 hover:border-amber-400/60 rounded-2xl p-6 flex flex-col transition-all hover:-translate-y-1">
+                <Radio className="w-10 h-10 text-amber-400 mb-4" />
+                <h3 className="font-black text-lg text-white mb-2">{t("home.card_live_title")}</h3>
+                <p className="text-sm text-muted-foreground flex-1 mb-4">{t("home.card_live_desc")}</p>
+                <span className="text-amber-400/90 text-xs font-bold mb-1">
+                  {liveTournamentsRes?.total ?? 0} live
+                </span>
+                <span className="text-primary text-sm font-bold">{t("home.open")} →</span>
+              </div>
+            </Link>
+
+            <Link href="/community" className="group sm:col-span-2 lg:col-span-1 xl:col-span-1">
+              <div className="h-full bg-card border border-white/10 hover:border-primary/40 rounded-2xl p-6 flex flex-col transition-all hover:-translate-y-1">
+                <MessageSquare className="w-10 h-10 text-primary mb-4" />
+                <h3 className="font-black text-lg text-white mb-2">{t("home.card_community_title")}</h3>
+                <p className="text-sm text-muted-foreground flex-1 mb-4">{t("home.card_community_desc")}</p>
+                <span className="text-muted-foreground text-xs font-bold mb-1">
+                  {communityRes?.total ?? 0} messages
+                </span>
+                <span className="text-primary text-sm font-bold">{t("home.open")} →</span>
+              </div>
+            </Link>
           </div>
         </div>
       </section>
