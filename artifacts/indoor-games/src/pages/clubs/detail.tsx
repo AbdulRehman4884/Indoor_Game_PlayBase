@@ -1,6 +1,18 @@
 import { useState } from "react";
 import { useParams, useLocation, Link } from "wouter";
-import { useGetClub, useLeaveClub, useCreateClubEvent, useGetMyClubs } from "@workspace/api-client-react";
+import {
+  useGetClub,
+  useLeaveClub,
+  useCreateClubEvent,
+  useGetMyClubs,
+  type CreateClubEventRequest,
+  type CreateClubEventRequestEventType,
+} from "@workspace/api-client-react";
+
+type ClubEventFormState = Pick<
+  CreateClubEventRequest,
+  "title" | "eventType" | "eventDate" | "startTime" | "endTime" | "description" | "venueName"
+>;
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/primitives";
 import { motion } from "framer-motion";
@@ -22,8 +34,14 @@ export default function ClubDetailPage() {
   const createEventMutation = useCreateClubEvent();
   const [showEventForm, setShowEventForm] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [eventForm, setEventForm] = useState({
-    title: "", eventType: "practice", eventDate: "", startTime: "", endTime: "", description: "", venueName: "",
+  const [eventForm, setEventForm] = useState<ClubEventFormState>({
+    title: "",
+    eventType: "practice",
+    eventDate: "",
+    startTime: "",
+    endTime: "",
+    description: "",
+    venueName: "",
   });
 
   if (isLoading) {
@@ -54,7 +72,15 @@ export default function ClubDetailPage() {
     e.preventDefault();
     await createEventMutation.mutateAsync({ clubId: club.id, data: eventForm });
     setShowEventForm(false);
-    setEventForm({ title: "", eventType: "practice", eventDate: "", startTime: "", endTime: "", description: "", venueName: "" });
+    setEventForm({
+      title: "",
+      eventType: "practice",
+      eventDate: "",
+      startTime: "",
+      endTime: "",
+      description: "",
+      venueName: "",
+    });
     refetch();
   };
 
@@ -129,7 +155,7 @@ export default function ClubDetailPage() {
                   onChange={e => setEventForm(f => ({ ...f, title: e.target.value }))}
                   className={inputClass} required />
                 <select value={eventForm.eventType}
-                  onChange={e => setEventForm(f => ({ ...f, eventType: e.target.value }))}
+                  onChange={e => setEventForm(f => ({ ...f, eventType: e.target.value as CreateClubEventRequestEventType }))}
                   className={inputClass}>
                   <option value="practice">Practice</option>
                   <option value="match">Match</option>

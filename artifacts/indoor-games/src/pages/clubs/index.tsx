@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { useListClubs, useGetMyClubs, useJoinClub } from "@workspace/api-client-react";
+import { useListClubs, useGetMyClubs, useJoinClub, getGetMyClubsQueryKey } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/primitives";
 import { motion } from "framer-motion";
@@ -11,7 +11,7 @@ const SPORT_COLORS: Record<string, string> = {
   badminton: "from-yellow-500 to-orange-600",
   football: "from-blue-600 to-blue-800",
   basketball: "from-orange-500 to-red-600",
-  squash: "from-purple-600 to-purple-800",
+  squash: "from-slate-600 to-blue-900",
   snooker: "from-emerald-600 to-teal-800",
   default: "from-primary to-primary/60",
 };
@@ -25,7 +25,9 @@ export default function ClubsPage() {
   const [joinMsg, setJoinMsg] = useState("");
 
   const { data, isLoading } = useListClubs({ sport, search });
-  const { data: myClubs } = useGetMyClubs({ query: { enabled: isAuthenticated } });
+  const { data: myClubs } = useGetMyClubs({
+    query: { queryKey: getGetMyClubsQueryKey(), enabled: isAuthenticated },
+  });
   const joinMutation = useJoinClub();
 
   const handleJoin = async () => {

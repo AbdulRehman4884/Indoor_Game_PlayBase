@@ -1,23 +1,20 @@
 import { useState, useEffect } from "react";
 import { useLocation, useSearch } from "wouter";
 import { useLoginUser, useRegisterUser } from "@workspace/api-client-react";
-import type { User } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
+import { homeForUser } from "@/lib/home-for-user";
+import { safeReturnUrl } from "@/lib/safe-return-url";
 import { Button, Input, Card, CardContent } from "@/components/ui/primitives";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-
-function homeForUser(user: User) {
-  if (user.role === "admin") return "/admin";
-  if (user.role === "venue_manager") return "/venue-manager";
-  return "/";
-}
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
   const [, setLocation] = useLocation();
   const search = useSearch();
-  const venuePortal = new URLSearchParams(search).get("portal") === "venue";
+  const searchParams = new URLSearchParams(search);
+  const venuePortal = searchParams.get("portal") === "venue";
+  const returnUrl = safeReturnUrl(searchParams.get("returnUrl"));
 
   const { setToken, setUser } = useAuth();
 
@@ -30,11 +27,13 @@ export default function AuthPage() {
     password: "",
     phone: "",
   });
-  const [registerAsVenueOwner, setRegisterAsVenueOwner] = useState(venuePortal);
+  const [registerAccountType, setRegisterAccountType] = useState<"player" | "venue_owner">(
+    venuePortal ? "venue_owner" : "player",
+  );
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
-    if (!isLogin && venuePortal) setRegisterAsVenueOwner(true);
+    if (!isLogin && venuePortal) setRegisterAccountType("venue_owner");
   }, [isLogin, venuePortal]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -53,7 +52,7 @@ export default function AuthPage() {
         localStorage.setItem("auth_token", res.token);
         setToken(res.token);
         setUser(res.user);
-        setLocation(homeForUser(res.user));
+        setLocation(returnUrl ?? homeForUser(res.user));
       } else {
         const res = await registerMutation.mutateAsync({
           data: {
@@ -61,13 +60,13 @@ export default function AuthPage() {
             email: formData.email,
             password: formData.password,
             phone: formData.phone || undefined,
-            ...(registerAsVenueOwner ? { accountType: "venue_owner" as const } : {}),
+            ...(registerAccountType !== "player" ? { accountType: registerAccountType } : {}),
           },
         });
         localStorage.setItem("auth_token", res.token);
         setToken(res.token);
         setUser(res.user);
-        setLocation(homeForUser(res.user));
+        setLocation(returnUrl ?? homeForUser(res.user));
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "An error occurred during authentication.";
@@ -157,10 +156,10 @@ export default function AuthPage() {
                   >
                     <button
                       type="button"
-                      onClick={() => setRegisterAsVenueOwner(false)}
+                      onClick={() => setRegisterAccountType("player")}
                       className={cn(
                         "flex-1 rounded-lg py-2.5 px-3 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                        !registerAsVenueOwner
+                        registerAccountType === "player"
                           ? "bg-background text-foreground shadow-sm border border-border/80"
                           : "text-muted-foreground hover:text-foreground",
                       )}
@@ -169,10 +168,10 @@ export default function AuthPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setRegisterAsVenueOwner(true)}
+                      onClick={() => setRegisterAccountType("venue_owner")}
                       className={cn(
                         "flex-1 rounded-lg py-2.5 px-3 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                        registerAsVenueOwner
+                        registerAccountType === "venue_owner"
                           ? "bg-background text-foreground shadow-sm border border-border/80"
                           : "text-muted-foreground hover:text-foreground",
                       )}
@@ -181,7 +180,7 @@ export default function AuthPage() {
                     </button>
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    {registerAsVenueOwner
+                    {registerAccountType === "venue_owner"
                       ? "You will access the venue dashboard to manage your facilities and bookings."
                       : "You will use the app to discover venues, book courts, and join clubs or tournaments."}
                   </p>

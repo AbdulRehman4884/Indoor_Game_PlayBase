@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { usersTable } from "@workspace/db/schema";
-import { eq } from "drizzle-orm";
+import { userInvitesTable, usersTable } from "@workspace/db/schema";
+import { and, eq } from "drizzle-orm";
 import {
   signToken,
   hashPassword,
@@ -10,6 +10,7 @@ import {
   type AuthRequest,
 } from "../lib/auth.js";
 import { assertJsonBody } from "../lib/json-body.js";
+import crypto from "crypto";
 
 const router = Router();
 
@@ -35,8 +36,12 @@ router.post("/register", async (req, res) => {
       return;
     }
 
+    // Public registration: player or venue_manager only.
+    // cafe_owner is invite-only (see /auth/accept-invite).
     const role =
-      accountType === "venue_owner" || accountType === "venue_manager" ? "venue_manager" : "player";
+      accountType === "venue_owner" || accountType === "venue_manager"
+        ? "venue_manager"
+        : "player";
 
     const languageNorm: "en" | "ur" = language === "ur" ? "ur" : "en";
 
@@ -72,6 +77,80 @@ router.post("/register", async (req, res) => {
       error: "Internal server error",
       ...(dev && err instanceof Error ? { message: err.message } : {}),
     });
+  }
+});
+
+router.post("/accept-invite", async (req, res) => {
+  try {
+    const raw = assertJsonBody(req, res);
+    if (!raw) return;
+    const token = typeof raw.token === "string" ? raw.token.trim() : "";
+    const name = typeof raw.name === "string" ? raw.name.trim() : "";
+    const password = typeof raw.password === "string" ? raw.password : "";
+    const phone = typeof raw.phone === "string" ? raw.phone : undefined;
+
+    if (!token || !name || !password) {
+      res.status(400).json({ error: "Validation error", message: "token, name and password are required" });
+      return;
+    }
+
+    const [invite] = await db
+      .select()
+      .from(userInvitesTable)
+      .where(eq(userInvitesTable.token, token))
+      .limit(1);
+
+    if (!invite) {
+      res.status(404).json({ error: "Not found", message: "Invite not found" });
+      return;
+    }
+
+    const now = new Date();
+    if (invite.status !== "pending" || invite.expiresAt.getTime() <= now.getTime()) {
+      res.status(400).json({ error: "Bad request", message: "Invite is not valid" });
+      return;
+    }
+
+    const existing = await db.select().from(usersTable).where(eq(usersTable.email, invite.email)).limit(1);
+    if (existing.length > 0) {
+      res.status(400).json({ error: "Validation error", message: "Email already in use" });
+      return;
+    }
+
+    const passwordHash = await hashPassword(password);
+    const [user] = await db.insert(usersTable).values({
+      name,
+      email: invite.email,
+      passwordHash,
+      phone: phone || null,
+      role: invite.role,
+      assignedVenueId: invite.venueId,
+      language: "en",
+    }).returning();
+
+    await db.update(userInvitesTable).set({
+      status: "accepted",
+      acceptedAt: now,
+      updatedAt: now,
+    }).where(eq(userInvitesTable.id, invite.id));
+
+    const jwtToken = signToken({ userId: user.id, email: user.email, role: user.role });
+    res.status(201).json({
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        language: user.language,
+        avatarUrl: user.avatarUrl,
+        createdAt: user.createdAt,
+      },
+      token: jwtToken,
+    });
+  } catch (err) {
+    req.log.error(err, "Accept invite error");
+    res.status(500).json({ error: "Internal server error" });
   }
 });
 

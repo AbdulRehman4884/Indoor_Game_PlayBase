@@ -2,7 +2,7 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { communityMessagesTable, usersTable } from "@workspace/db/schema";
 import { eq, isNull, desc } from "drizzle-orm";
-import { requireAuth, requireRole, type AuthRequest } from "../lib/auth.js";
+import { requireAuth, requireRole, isAdminLike, type AuthRequest } from "../lib/auth.js";
 import { assertJsonBody } from "../lib/json-body.js";
 
 const router = Router();
@@ -44,7 +44,7 @@ router.post("/messages", requireAuth, async (req: AuthRequest, res) => {
       return;
     }
 
-    const msgType = (type === "announcement" && req.user!.role === "admin") ? "announcement" : "chat";
+    const msgType = (type === "announcement" && isAdminLike(req.user!.role)) ? "announcement" : "chat";
 
     const [user] = await db.select({ name: usersTable.name }).from(usersTable)
       .where(eq(usersTable.id, req.user!.userId)).limit(1);
@@ -67,10 +67,10 @@ router.post("/messages", requireAuth, async (req: AuthRequest, res) => {
 
 router.delete("/messages/:messageId", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const mid = parseInt(req.params.messageId, 10);
+    const mid = parseInt(String(req.params.messageId), 10);
     const [msg] = await db.select().from(communityMessagesTable).where(eq(communityMessagesTable.id, mid)).limit(1);
     if (!msg) { res.status(404).json({ error: "Not found" }); return; }
-    if (msg.authorId !== req.user!.userId && req.user!.role !== "admin") {
+    if (msg.authorId !== req.user!.userId && req.user!.role !== "admin" && req.user!.role !== "super_admin") {
       res.status(403).json({ error: "Forbidden" }); return;
     }
 
@@ -82,9 +82,9 @@ router.delete("/messages/:messageId", requireAuth, async (req: AuthRequest, res)
   }
 });
 
-router.patch("/messages/:messageId/pin", requireAuth, requireRole("admin"), async (req: AuthRequest, res) => {
+router.patch("/messages/:messageId/pin", requireAuth, requireRole("super_admin", "admin"), async (req: AuthRequest, res) => {
   try {
-    const mid = parseInt(req.params.messageId, 10);
+    const mid = parseInt(String(req.params.messageId), 10);
     const [msg] = await db.select().from(communityMessagesTable).where(eq(communityMessagesTable.id, mid)).limit(1);
     if (!msg) { res.status(404).json({ error: "Not found" }); return; }
 

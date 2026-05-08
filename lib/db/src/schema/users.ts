@@ -1,8 +1,14 @@
-import { pgTable, serial, text, timestamp, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, timestamp, pgEnum, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
-export const userRoleEnum = pgEnum("user_role", ["player", "venue_manager", "admin"]);
+export const userRoleEnum = pgEnum("user_role", [
+  "player",
+  "venue_manager",
+  "cafe_owner",
+  "admin",
+  "super_admin",
+]);
 export const languageEnum = pgEnum("language", ["en", "ur"]);
 
 export const usersTable = pgTable("users", {
@@ -12,6 +18,8 @@ export const usersTable = pgTable("users", {
   phone: text("phone"),
   passwordHash: text("password_hash").notNull(),
   role: userRoleEnum("role").notNull().default("player"),
+  /** For cafe_owner (and optionally other portal accounts), restrict access to one venue. */
+  assignedVenueId: integer("assigned_venue_id"),
   language: languageEnum("language").notNull().default("en"),
   avatarUrl: text("avatar_url"),
   createdAt: timestamp("created_at").notNull().defaultNow(),

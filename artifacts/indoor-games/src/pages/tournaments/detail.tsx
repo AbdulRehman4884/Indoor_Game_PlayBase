@@ -4,7 +4,7 @@ import {
   useGetTournament, useRegisterForTournament, useGenerateBracket,
   useUpdateTournamentStatus, useUpdateMatchResult,
 } from "@workspace/api-client-react";
-import type { TournamentMatch, TournamentTeam } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { TournamentMatch, TournamentTeam } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/primitives";
 import { motion } from "framer-motion";
@@ -135,7 +135,7 @@ export default function TournamentDetailPage() {
 
   const { tournament, teams, matches, isRegistered } = data;
   const isOrganizer = user && tournament.organizerId === user.id;
-  const canEdit = isOrganizer || user?.role === "admin";
+  const canEdit = isOrganizer || user?.role === "admin" || user?.role === "super_admin";
 
   const status = STATUS_CONFIG[tournament.status] || STATUS_CONFIG.draft;
   const rounds = matches.length > 0 ? [...new Set(matches.map(m => m.round))].sort((a, b) => a - b) : [];

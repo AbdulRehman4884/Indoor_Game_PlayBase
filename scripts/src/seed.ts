@@ -23,11 +23,20 @@ async function seed() {
 
   // Seed admin user
   const adminHash = await bcrypt.hash("admin123", 10);
+  const superAdminHash = await bcrypt.hash("superadmin123", 10);
   const playerHash = await bcrypt.hash("player123", 10);
 
   const existingAdmin = await db.select().from(usersTable);
   if (existingAdmin.length === 0) {
     await db.insert(usersTable).values([
+      {
+        name: "Super Admin",
+        email: "superadmin@indoorgames.pk",
+        passwordHash: superAdminHash,
+        role: "super_admin",
+        language: "en",
+        phone: "+92-300-1111111",
+      },
       {
         name: "Admin User",
         email: "admin@indoorgames.pk",
@@ -53,7 +62,7 @@ async function seed() {
         phone: "+92-300-7654321",
       },
     ]);
-    console.log("✓ Seeded 3 users");
+    console.log("✓ Seeded 5 users");
   } else {
     console.log("✓ Users already exist, skipping");
   }
@@ -84,6 +93,7 @@ async function seed() {
       openTime: "06:00",
       closeTime: "22:00",
       ownerId: managerOwnerId,
+      ownerSharePercentage: 70,
     },
     {
       name: "Lahore Game Zone",
@@ -102,6 +112,7 @@ async function seed() {
       openTime: "07:00",
       closeTime: "23:00",
       ownerId: managerOwnerId,
+      ownerSharePercentage: 72,
     },
     {
       name: "Islamabad Indoor Arena",
@@ -119,6 +130,7 @@ async function seed() {
       isActive: true,
       openTime: "06:00",
       closeTime: "22:00",
+      ownerSharePercentage: 68,
     },
     {
       name: "Peshawar Sports Hub",
@@ -136,6 +148,7 @@ async function seed() {
       isActive: true,
       openTime: "08:00",
       closeTime: "20:00",
+      ownerSharePercentage: 65,
     },
     {
       name: "Snooker Club Elite",
@@ -153,6 +166,7 @@ async function seed() {
       isActive: true,
       openTime: "12:00",
       closeTime: "02:00",
+      ownerSharePercentage: 60,
     },
     {
       name: "Champions Badminton Academy",
@@ -170,12 +184,14 @@ async function seed() {
       isActive: true,
       openTime: "06:00",
       closeTime: "22:00",
+      ownerSharePercentage: 66,
     },
   ]).returning();
   console.log(`✓ Seeded ${venues.length} venues`);
 
   console.log("\nSeed completed! Test accounts:");
   console.log("  Admin:   admin@indoorgames.pk / admin123");
+  console.log("  Super:   superadmin@indoorgames.pk / superadmin123");
   console.log("  Player:  ali@example.com / player123");
   console.log("  Manager: sarah@example.com / player123");
 }

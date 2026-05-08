@@ -1,12 +1,20 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { clubsTable, clubMembersTable, clubEventsTable, usersTable } from "@workspace/db/schema";
-import { eq, and, ilike, desc, or, sql } from "drizzle-orm";
+import { eq, and, ilike, desc, or, sql, inArray } from "drizzle-orm";
 import { requireAuth, type AuthRequest } from "../lib/auth.js";
 import { assertJsonBody } from "../lib/json-body.js";
 import crypto from "crypto";
 
 const router = Router();
+
+type ClubEventType = "practice" | "match" | "tournament" | "other";
+
+function normalizeClubEventType(v: unknown): ClubEventType {
+  const s = typeof v === "string" ? v : "";
+  if (s === "practice" || s === "match" || s === "tournament" || s === "other") return s;
+  return "practice";
+}
 
 router.get("/", async (req, res) => {
   try {
@@ -43,7 +51,7 @@ router.get("/my", requireAuth, async (req: AuthRequest, res) => {
     }
 
     const clubs = await db.select().from(clubsTable)
-      .where(sql`${clubsTable.id} = ANY(${clubIds})`);
+      .where(inArray(clubsTable.id, clubIds));
 
     res.json(clubs);
   } catch (err) {
@@ -124,7 +132,7 @@ router.post("/", requireAuth, async (req: AuthRequest, res) => {
 
 router.get("/:clubId", async (req: AuthRequest, res) => {
   try {
-    const clubId = parseInt(req.params.clubId, 10);
+    const clubId = parseInt(String(req.params.clubId), 10);
     const [club] = await db.select().from(clubsTable).where(eq(clubsTable.id, clubId)).limit(1);
     if (!club) { res.status(404).json({ error: "Not found" }); return; }
 
@@ -132,7 +140,7 @@ router.get("/:clubId", async (req: AuthRequest, res) => {
     const userIds = memberships.map(m => m.userId);
     const users = userIds.length > 0
       ? await db.select({ id: usersTable.id, name: usersTable.name, email: usersTable.email }).from(usersTable)
-          .where(sql`${usersTable.id} = ANY(${userIds})`)
+          .where(inArray(usersTable.id, userIds))
       : [];
     const userMap = Object.fromEntries(users.map(u => [u.id, u]));
 
@@ -166,10 +174,10 @@ router.get("/:clubId", async (req: AuthRequest, res) => {
 
 router.put("/:clubId", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const clubId = parseInt(req.params.clubId, 10);
+    const clubId = parseInt(String(req.params.clubId), 10);
     const [club] = await db.select().from(clubsTable).where(eq(clubsTable.id, clubId)).limit(1);
     if (!club) { res.status(404).json({ error: "Not found" }); return; }
-    if (club.ownerId !== req.user!.userId && req.user!.role !== "admin") {
+    if (club.ownerId !== req.user!.userId && req.user!.role !== "admin" && req.user!.role !== "super_admin") {
       res.status(403).json({ error: "Forbidden" }); return;
     }
 
@@ -196,10 +204,10 @@ router.put("/:clubId", requireAuth, async (req: AuthRequest, res) => {
 
 router.delete("/:clubId", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const clubId = parseInt(req.params.clubId, 10);
+    const clubId = parseInt(String(req.params.clubId), 10);
     const [club] = await db.select().from(clubsTable).where(eq(clubsTable.id, clubId)).limit(1);
     if (!club) { res.status(404).json({ error: "Not found" }); return; }
-    if (club.ownerId !== req.user!.userId && req.user!.role !== "admin") {
+    if (club.ownerId !== req.user!.userId && req.user!.role !== "admin" && req.user!.role !== "super_admin") {
       res.status(403).json({ error: "Forbidden" }); return;
     }
 
@@ -216,7 +224,7 @@ router.delete("/:clubId", requireAuth, async (req: AuthRequest, res) => {
 
 router.post("/:clubId/leave", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const clubId = parseInt(req.params.clubId, 10);
+    const clubId = parseInt(String(req.params.clubId), 10);
     const [club] = await db.select().from(clubsTable).where(eq(clubsTable.id, clubId)).limit(1);
     if (!club) { res.status(404).json({ error: "Not found" }); return; }
 
@@ -235,7 +243,7 @@ router.post("/:clubId/leave", requireAuth, async (req: AuthRequest, res) => {
 
 router.get("/:clubId/events", async (req, res) => {
   try {
-    const clubId = parseInt(req.params.clubId, 10);
+    const clubId = parseInt(String(req.params.clubId), 10);
     const events = await db.select().from(clubEventsTable)
       .where(eq(clubEventsTable.clubId, clubId)).orderBy(desc(clubEventsTable.createdAt));
     res.json(events);
@@ -247,7 +255,7 @@ router.get("/:clubId/events", async (req, res) => {
 
 router.post("/:clubId/events", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const clubId = parseInt(req.params.clubId, 10);
+    const clubId = parseInt(String(req.params.clubId), 10);
     const body = assertJsonBody(req, res);
     if (!body) return;
     const { title, description, eventType, eventDate, startTime, endTime, venueId, venueName } = body;
@@ -256,7 +264,7 @@ router.post("/:clubId/events", requireAuth, async (req: AuthRequest, res) => {
       clubId,
       title: title as string,
       description: description as string | undefined,
-      eventType: (eventType as string) || "practice",
+      eventType: normalizeClubEventType(eventType),
       eventDate: eventDate as string,
       startTime: startTime as string,
       endTime: endTime as string,

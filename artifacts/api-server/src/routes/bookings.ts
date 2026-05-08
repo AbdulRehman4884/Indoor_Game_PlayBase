@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { bookingsTable, venuesTable } from "@workspace/db/schema";
-import { eq, and, sql, desc } from "drizzle-orm";
+import { eq, and, sql, desc, inArray } from "drizzle-orm";
 import { requireAuth, type AuthRequest } from "../lib/auth.js";
 import { assertJsonBody } from "../lib/json-body.js";
 import { notifyUser } from "../lib/notify.js";
@@ -55,7 +55,7 @@ router.get("/", requireAuth, async (req: AuthRequest, res) => {
     // Fetch venues
     const venueIds = [...new Set(paginated.map(b => b.venueId))];
     const venues = venueIds.length > 0
-      ? await db.select().from(venuesTable).where(sql`${venuesTable.id} = ANY(${venueIds})`)
+      ? await db.select().from(venuesTable).where(inArray(venuesTable.id, venueIds))
       : [];
     const venueMap = Object.fromEntries(venues.map(v => [v.id, v]));
 
@@ -150,7 +150,7 @@ router.post("/", requireAuth, async (req: AuthRequest, res) => {
 
 router.get("/:bookingId", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const bookingId = parseInt(req.params.bookingId, 10);
+    const bookingId = parseInt(String(req.params.bookingId), 10);
     const [booking] = await db.select().from(bookingsTable).where(eq(bookingsTable.id, bookingId)).limit(1);
 
     if (!booking) {
@@ -158,7 +158,7 @@ router.get("/:bookingId", requireAuth, async (req: AuthRequest, res) => {
       return;
     }
 
-    if (booking.userId !== req.user!.userId && req.user!.role !== "admin") {
+    if (booking.userId !== req.user!.userId && req.user!.role !== "admin" && req.user!.role !== "super_admin") {
       res.status(403).json({ error: "Forbidden" });
       return;
     }
@@ -173,7 +173,7 @@ router.get("/:bookingId", requireAuth, async (req: AuthRequest, res) => {
 
 router.patch("/:bookingId", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const bookingId = parseInt(req.params.bookingId, 10);
+    const bookingId = parseInt(String(req.params.bookingId), 10);
     const body = assertJsonBody(req, res);
     if (!body) return;
     const reason = typeof body.reason === "string" ? body.reason : undefined;
@@ -185,7 +185,7 @@ router.patch("/:bookingId", requireAuth, async (req: AuthRequest, res) => {
       return;
     }
 
-    if (booking.userId !== req.user!.userId && req.user!.role !== "admin") {
+    if (booking.userId !== req.user!.userId && req.user!.role !== "admin" && req.user!.role !== "super_admin") {
       res.status(403).json({ error: "Forbidden" });
       return;
     }
@@ -209,7 +209,7 @@ router.patch("/:bookingId", requireAuth, async (req: AuthRequest, res) => {
 
 router.post("/:bookingId/checkin", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const bookingId = parseInt(req.params.bookingId, 10);
+    const bookingId = parseInt(String(req.params.bookingId), 10);
     const body = assertJsonBody(req, res);
     if (!body) return;
     const qrCode = typeof body.qrCode === "string" ? body.qrCode : "";
@@ -221,7 +221,7 @@ router.post("/:bookingId/checkin", requireAuth, async (req: AuthRequest, res) =>
       return;
     }
 
-    if (booking.userId !== req.user!.userId && req.user!.role !== "admin") {
+    if (booking.userId !== req.user!.userId && req.user!.role !== "admin" && req.user!.role !== "super_admin") {
       res.status(403).json({ error: "Forbidden" });
       return;
     }

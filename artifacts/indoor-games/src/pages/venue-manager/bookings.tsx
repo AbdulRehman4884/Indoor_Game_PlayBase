@@ -48,13 +48,13 @@ export default function VenueManagerBookingsPage() {
           <ArrowLeft className="w-4 h-4" /> Back to Dashboard
         </Link>
 
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
-          <h1 className="font-display font-black text-3xl text-white">ALL BOOKINGS</h1>
-          <div className="flex flex-wrap gap-3">
+        <div className="flex flex-col gap-4 mb-6 sm:mb-8">
+          <h1 className="font-display font-black text-2xl sm:text-3xl text-white">ALL BOOKINGS</h1>
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-3">
             <select
               value={venueFilter}
               onChange={e => { setVenueFilter(e.target.value); setPage(1); }}
-              className="bg-card border border-border rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-primary"
+              className="bg-card border border-border rounded-xl px-3 sm:px-4 py-2 text-white text-sm focus:outline-none focus:border-primary w-full sm:w-auto"
             >
               <option value="">All Venues</option>
               {(venues || []).map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
@@ -62,7 +62,7 @@ export default function VenueManagerBookingsPage() {
             <select
               value={statusFilter}
               onChange={e => { setStatusFilter(e.target.value); setPage(1); }}
-              className="bg-card border border-border rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-primary"
+              className="bg-card border border-border rounded-xl px-3 sm:px-4 py-2 text-white text-sm focus:outline-none focus:border-primary w-full sm:w-auto"
             >
               <option value="">All Status</option>
               <option value="pending">Pending</option>
@@ -86,37 +86,38 @@ export default function VenueManagerBookingsPage() {
           <>
             <div className="space-y-4 mb-8">
               {bookings.map(booking => (
-                <div key={booking.id} className="bg-card border border-border rounded-2xl p-5 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-                  <div className="flex-1 grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div key={booking.id} className="bg-card border border-border rounded-2xl p-4 sm:p-5 flex flex-col gap-3 sm:gap-4">
+                  <div className="flex items-start justify-between">
                     <div>
-                      <div className="text-xs text-muted-foreground mb-1">Venue</div>
                       <div className="font-bold text-white text-sm">{booking.venueName}</div>
                       <div className="text-xs text-muted-foreground">{booking.venueCity}</div>
                     </div>
+                    <span className={`text-[10px] sm:text-xs font-bold px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border capitalize ${STATUS_COLOR[booking.status] || ""}`}>
+                      {booking.status.replace("_", " ")}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                     <div>
-                      <div className="text-xs text-muted-foreground mb-1">Date & Time</div>
-                      <div className="font-bold text-white text-sm flex items-center gap-1">
+                      <div className="text-[10px] sm:text-xs text-muted-foreground mb-1">Date & Time</div>
+                      <div className="font-bold text-white text-xs sm:text-sm flex items-center gap-1">
                         <Calendar className="w-3 h-3 text-primary" /> {booking.bookingDate}
                       </div>
-                      <div className="text-xs text-muted-foreground">{booking.startTime} – {booking.endTime}</div>
+                      <div className="text-[10px] sm:text-xs text-muted-foreground">{booking.startTime} – {booking.endTime}</div>
                     </div>
                     <div>
-                      <div className="text-xs text-muted-foreground mb-1">Sport</div>
-                      <div className="font-bold text-white text-sm capitalize">{booking.sport}</div>
-                      <div className="text-xs text-muted-foreground">{booking.durationHours}hr</div>
+                      <div className="text-[10px] sm:text-xs text-muted-foreground mb-1">Sport</div>
+                      <div className="font-bold text-white text-xs sm:text-sm capitalize">{booking.sport}</div>
+                      <div className="text-[10px] sm:text-xs text-muted-foreground">{booking.durationHours}hr</div>
                     </div>
-                    <div>
-                      <div className="text-xs text-muted-foreground mb-1">Amount</div>
-                      <div className="font-black text-primary text-sm">PKR {booking.totalAmount.toLocaleString()}</div>
-                      <div className={`text-xs font-bold ${PAYMENT_COLOR[booking.paymentStatus] || ""}`}>
+                    <div className="col-span-2 sm:col-span-1 flex sm:flex-col justify-between sm:justify-start">
+                      <div>
+                        <div className="text-[10px] sm:text-xs text-muted-foreground mb-1">Amount</div>
+                        <div className="font-black text-primary text-sm">PKR {booking.totalAmount.toLocaleString()}</div>
+                      </div>
+                      <div className={`text-xs font-bold ${PAYMENT_COLOR[booking.paymentStatus] || ""} sm:mt-1`}>
                         {booking.paymentStatus}
                       </div>
                     </div>
-                  </div>
-                  <div className="shrink-0">
-                    <span className={`text-xs font-bold px-3 py-1.5 rounded-full border capitalize ${STATUS_COLOR[booking.status] || ""}`}>
-                      {booking.status.replace("_", " ")}
-                    </span>
                   </div>
                 </div>
               ))}

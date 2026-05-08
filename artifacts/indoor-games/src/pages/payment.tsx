@@ -48,7 +48,9 @@ export default function Payment() {
   const [splitBusy, setSplitBusy] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
-  const { data: booking } = useGetBooking(bookingId, { query: { enabled: !!bookingId } });
+  const { data: booking } = useGetBooking(bookingId, {
+    query: { queryKey: getGetBookingQueryKey(bookingId), enabled: !!bookingId },
+  });
   const initiateMutation = useInitiatePayment();
   const confirmMutation = useConfirmPayment();
 

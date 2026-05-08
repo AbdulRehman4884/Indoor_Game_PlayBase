@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/primitives";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { motion } from "framer-motion";
-import { Building2, Calendar, DollarSign, TrendingUp, Plus, ClipboardList, AlertCircle, CheckCircle, Clock, Trophy } from "lucide-react";
+import { Building2, Calendar, DollarSign, TrendingUp, Plus, ClipboardList, AlertCircle, CheckCircle } from "lucide-react";
 
 const STATUS_COLOR: Record<string, string> = {
   pending: "text-yellow-400 bg-yellow-400/10",
@@ -53,18 +53,12 @@ export default function VenueManagerDashboard() {
               </h1>
               <p className="text-muted-foreground mt-1">Welcome back, {user?.name}</p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/tournaments/create">
-                <Button variant="outline"><Trophy className="w-4 h-4 mr-2" /> New tournament</Button>
-              </Link>
-              <Link href="/tournaments/create?kind=league">
-                <Button variant="outline"><Trophy className="w-4 h-4 mr-2" /> New league</Button>
-              </Link>
+            <div className="flex flex-wrap gap-2 sm:gap-3">
               <Link href="/venue-manager/bookings">
-                <Button variant="outline"><ClipboardList className="w-4 h-4 mr-2" /> Bookings</Button>
+                <Button variant="outline" size="sm" className="sm:size-default"><ClipboardList className="w-4 h-4 sm:mr-2" /> <span className="hidden sm:inline">Bookings</span></Button>
               </Link>
               <Link href="/venue-manager/venues">
-                <Button><Plus className="w-4 h-4 mr-2" /> Manage Venues</Button>
+                <Button size="sm" className="sm:size-default"><Plus className="w-4 h-4 sm:mr-2" /> <span className="hidden sm:inline">Manage Venues</span></Button>
               </Link>
             </div>
           </div>
@@ -73,20 +67,20 @@ export default function VenueManagerDashboard() {
 
       <div className="container mx-auto px-4 py-10">
         {/* Stat Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-10">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-10">
           {statCards.map((card, i) => (
             <motion.div
               key={card.label}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
-              className="bg-card border border-border rounded-2xl p-5 text-center"
+              className="stat-card text-center"
             >
-              <div className={`w-10 h-10 rounded-xl ${card.bg} flex items-center justify-center mx-auto mb-3`}>
-                <card.icon className={`w-5 h-5 ${card.color}`} />
+              <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${card.bg} flex items-center justify-center mx-auto mb-2 sm:mb-3`}>
+                <card.icon className={`w-4 h-4 sm:w-5 sm:h-5 ${card.color}`} />
               </div>
-              <div className={`text-xl font-black ${i === 2 ? "text-lg" : ""} text-white`}>{isLoading ? "—" : card.value}</div>
-              <div className="text-xs text-muted-foreground mt-1">{card.label}</div>
+              <div className={`text-lg sm:text-xl font-black ${i === 2 ? "text-base sm:text-lg" : ""} text-white`}>{isLoading ? "—" : card.value}</div>
+              <div className="text-[10px] sm:text-xs text-muted-foreground mt-1">{card.label}</div>
             </motion.div>
           ))}
         </div>

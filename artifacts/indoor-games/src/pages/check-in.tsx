@@ -1,14 +1,41 @@
 import { useState } from "react";
+import { Link, useLocation } from "wouter";
 import { useCheckInBooking } from "@workspace/api-client-react";
+import { useAuth } from "@/hooks/use-auth";
 import { Button, Input, Card } from "@/components/ui/primitives";
 import { QrCode, CheckCircle2 } from "lucide-react";
 
 export default function CheckIn() {
+  const { isAuthenticated, isPlayer, isCafeOwner } = useAuth();
+  const [, setLocation] = useLocation();
   const [qrCode, setQrCode] = useState("");
   const [bookingId, setBookingId] = useState("");
   const [message, setMessage] = useState<{type: 'success'|'error', text: string} | null>(null);
   
   const checkInMutation = useCheckInBooking();
+
+  if (!isAuthenticated) {
+    return (
+      <div className="container max-w-md mx-auto px-4 py-16">
+        <Card className="border-white/10 p-8 text-center">
+          <h2 className="text-2xl font-black mb-2">Login required</h2>
+          <p className="text-muted-foreground mb-6">Check-in is available for venue staff.</p>
+          <Link href="/auth">
+            <Button className="w-full">Login</Button>
+          </Link>
+        </Card>
+      </div>
+    );
+  }
+
+  if (isPlayer) {
+    setLocation("/venues");
+    return null;
+  }
+  if (isCafeOwner) {
+    setLocation("/cafe");
+    return null;
+  }
 
   const handleCheckIn = async (e: React.FormEvent) => {
     e.preventDefault();

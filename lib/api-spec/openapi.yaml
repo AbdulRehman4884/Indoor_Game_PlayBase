@@ -834,6 +834,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/BookingListResponse"
 
+  /venue-manager/finance/cafe-commission:
+    get:
+      operationId: getVenueManagerCafeCommission
+      tags: [venue-manager]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          required: false
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CafeCommissionSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -865,7 +886,7 @@ components:
         password: { type: string, minLength: 6 }
         role:
           type: string
-          enum: [player, venue_manager, admin]
+          enum: [player, venue_manager, cafe_owner, admin, super_admin]
           default: player
         language:
           type: string
@@ -897,7 +918,7 @@ components:
         phone: { type: string, nullable: true }
         role:
           type: string
-          enum: [player, venue_manager, admin]
+          enum: [player, venue_manager, cafe_owner, admin, super_admin]
         language:
           type: string
           enum: [en, ur]
@@ -1554,3 +1575,22 @@ components:
               revenue: { type: number }
             required: [month, revenue]
       required: [totalVenues, totalBookings, totalRevenue, pendingBookings, confirmedBookings, todayBookings, recentBookings, revenueByMonth]
+
+    CafeCommissionByDayItem:
+      type: object
+      properties:
+        day: { type: string }
+        commissionAmount: { type: number }
+      required: [day, commissionAmount]
+
+    CafeCommissionSummary:
+      type: object
+      properties:
+        totalCafePurchases: { type: integer }
+        totalCommission: { type: number }
+        ownerSharePercentage: { type: number }
+        commissionByDay:
+          type: array
+          items:
+            $ref: "#/components/schemas/CafeCommissionByDayItem"
+      required: [totalCafePurchases, totalCommission, ownerSharePercentage, commissionByDay]

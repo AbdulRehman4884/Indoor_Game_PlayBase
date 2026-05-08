@@ -8,7 +8,9 @@ import { MessageSquare, Send, Pin, Trash2, Megaphone, ChevronDown } from "lucide
 
 const ROLE_BADGE: Record<string, { label: string; color: string }> = {
   admin: { label: "Admin", color: "bg-red-500/20 text-red-400" },
+  super_admin: { label: "Super Admin", color: "bg-sky-500/20 text-sky-300" },
   venue_manager: { label: "Manager", color: "bg-blue-500/20 text-blue-400" },
+  cafe_owner: { label: "Cafe Owner", color: "bg-amber-500/20 text-amber-300" },
   player: { label: "Player", color: "bg-green-500/20 text-green-400" },
 };
 
@@ -161,12 +163,12 @@ export default function CommunityPage() {
                       </div>
                       <div className={`flex items-center gap-2 ${isMe ? "flex-row-reverse" : ""}`}>
                         <span className="text-xs text-muted-foreground">{formatTime(msg.createdAt)}</span>
-                        {(isMe || user?.role === "admin") && (
+                        {(isMe || user?.role === "admin" || user?.role === "super_admin") && (
                           <button onClick={() => handleDelete(msg.id)} className="text-muted-foreground/40 hover:text-destructive transition-colors">
                             <Trash2 className="w-3 h-3" />
                           </button>
                         )}
-                        {user?.role === "admin" && (
+                        {(user?.role === "admin" || user?.role === "super_admin") && (
                           <button onClick={() => handlePin(msg.id)} className="text-muted-foreground/40 hover:text-primary transition-colors">
                             <Pin className="w-3 h-3" />
                           </button>
@@ -193,7 +195,7 @@ export default function CommunityPage() {
           ) : (
             <form onSubmit={handleSend} className="flex items-end gap-3">
               <div className="flex-1">
-                {user?.role === "admin" && (
+                {(user?.role === "admin" || user?.role === "super_admin") && (
                   <div className="flex items-center gap-3 mb-2">
                     <button
                       type="button"

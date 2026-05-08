@@ -25,6 +25,7 @@ export const venuesTable = pgTable("venues", {
   reviewCount: integer("review_count").notNull().default(0),
   isActive: boolean("is_active").notNull().default(true),
   ownerId: integer("owner_id"),
+  ownerSharePercentage: real("owner_share_percentage").notNull().default(70),
   openTime: text("open_time").notNull().default("06:00"),
   closeTime: text("close_time").notNull().default("22:00"),
   createdAt: timestamp("created_at").notNull().defaultNow(),

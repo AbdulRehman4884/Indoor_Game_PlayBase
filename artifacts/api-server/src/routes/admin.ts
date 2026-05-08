@@ -1,8 +1,9 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { bookingsTable, venuesTable, usersTable } from "@workspace/db/schema";
-import { eq, sql, desc, count, sum, ilike, and } from "drizzle-orm";
+import { bookingsTable, userInvitesTable, venuesTable, usersTable } from "@workspace/db/schema";
+import { eq, sql, desc, count, sum, ilike, and, inArray } from "drizzle-orm";
 import { requireAuth, requireRole, type AuthRequest } from "../lib/auth.js";
+import crypto from "crypto";
 
 const router = Router();
 
@@ -30,7 +31,7 @@ function formatBooking(booking: typeof bookingsTable.$inferSelect, venue?: typeo
   };
 }
 
-router.get("/stats", requireAuth, requireRole("admin", "venue_manager"), async (req, res) => {
+router.get("/stats", requireAuth, requireRole("super_admin", "admin", "venue_manager"), async (req, res) => {
   try {
     const [totalVenues] = await db.select({ count: count() }).from(venuesTable);
     const [totalUsers] = await db.select({ count: count() }).from(usersTable);
@@ -52,7 +53,7 @@ router.get("/stats", requireAuth, requireRole("admin", "venue_manager"), async (
 
     const venueIds = [...new Set(recentBookingsRaw.map(b => b.venueId))];
     const venues = venueIds.length > 0
-      ? await db.select().from(venuesTable).where(sql`${venuesTable.id} = ANY(${venueIds})`)
+      ? await db.select().from(venuesTable).where(inArray(venuesTable.id, venueIds))
       : [];
     const venueMap = Object.fromEntries(venues.map(v => [v.id, v]));
 
@@ -108,7 +109,7 @@ router.get("/stats", requireAuth, requireRole("admin", "venue_manager"), async (
   }
 });
 
-router.get("/bookings", requireAuth, requireRole("admin", "venue_manager"), async (req, res) => {
+router.get("/bookings", requireAuth, requireRole("super_admin", "admin", "venue_manager"), async (req, res) => {
   try {
     const { status, venueId, page = "1" } = req.query as Record<string, string>;
     const pageNum = parseInt(page, 10) || 1;
@@ -128,7 +129,7 @@ router.get("/bookings", requireAuth, requireRole("admin", "venue_manager"), asyn
 
     const venueIds = [...new Set(paginated.map(b => b.venueId))];
     const venues = venueIds.length > 0
-      ? await db.select().from(venuesTable).where(sql`${venuesTable.id} = ANY(${venueIds})`)
+      ? await db.select().from(venuesTable).where(inArray(venuesTable.id, venueIds))
       : [];
     const venueMap = Object.fromEntries(venues.map(v => [v.id, v]));
 
@@ -144,7 +145,7 @@ router.get("/bookings", requireAuth, requireRole("admin", "venue_manager"), asyn
   }
 });
 
-router.get("/users", requireAuth, requireRole("admin"), async (req, res) => {
+router.get("/users", requireAuth, requireRole("super_admin"), async (req, res) => {
   try {
     const { page = "1", search } = req.query as Record<string, string>;
     const pageNum = parseInt(page, 10) || 1;
@@ -182,6 +183,38 @@ router.get("/users", requireAuth, requireRole("admin"), async (req, res) => {
     });
   } catch (err) {
     req.log.error(err, "Admin list users error");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.post("/invites", requireAuth, requireRole("super_admin"), async (req: AuthRequest, res) => {
+  try {
+    const raw = req.body as Record<string, unknown>;
+    const email = typeof raw.email === "string" ? raw.email.trim().toLowerCase() : "";
+    const venueId = typeof raw.venueId === "number" ? raw.venueId : parseInt(String(raw.venueId || ""), 10);
+    const role = raw.role === "cafe_owner" ? "cafe_owner" : null;
+
+    if (!email || !Number.isFinite(venueId) || !role) {
+      res.status(400).json({ error: "Validation error", message: "email, venueId, role=cafe_owner are required" });
+      return;
+    }
+
+    const token = crypto.randomBytes(24).toString("hex");
+    const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 7); // 7 days
+
+    const [invite] = await db.insert(userInvitesTable).values({
+      email,
+      role,
+      venueId,
+      token,
+      invitedBy: req.user!.userId,
+      expiresAt,
+    }).returning();
+
+    const inviteLink = `/invite?token=${encodeURIComponent(invite.token)}`;
+    res.status(201).json({ invite, inviteLink });
+  } catch (err) {
+    req.log.error(err, "Create invite error");
     res.status(500).json({ error: "Internal server error" });
   }
 });

@@ -15,7 +15,7 @@ router.get("/", requireAuth, async (req: AuthRequest, res) => {
       .orderBy(desc(notificationsTable.createdAt))
       .limit(50);
 
-    res.json({
+    return res.json({
       notifications: rows.map((n) => ({
         id: n.id,
         title: n.title,
@@ -28,13 +28,13 @@ router.get("/", requireAuth, async (req: AuthRequest, res) => {
     });
   } catch (err) {
     req.log.error(err, "List notifications error");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
 router.patch("/:id/read", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const id = parseInt(req.params.id || "0", 10);
+    const id = parseInt(String(req.params.id ?? "0"), 10);
     const [updated] = await db
       .update(notificationsTable)
       .set({ read: true })
@@ -42,14 +42,13 @@ router.patch("/:id/read", requireAuth, async (req: AuthRequest, res) => {
       .returning();
 
     if (!updated) {
-      res.status(404).json({ error: "Not found" });
-      return;
+      return res.status(404).json({ error: "Not found" });
     }
 
-    res.json({ id: updated.id, read: true });
+    return res.json({ id: updated.id, read: true });
   } catch (err) {
     req.log.error(err, "Mark notification read error");
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 

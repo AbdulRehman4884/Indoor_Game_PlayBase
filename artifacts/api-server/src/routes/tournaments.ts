@@ -102,7 +102,7 @@ router.post("/", requireAuth, async (req: AuthRequest, res) => {
 
 router.get("/:tournamentId", async (req: AuthRequest, res) => {
   try {
-    const tid = parseInt(req.params.tournamentId, 10);
+    const tid = parseInt(String(req.params.tournamentId), 10);
     const [tournament] = await db.select().from(tournamentsTable).where(eq(tournamentsTable.id, tid)).limit(1);
     if (!tournament) { res.status(404).json({ error: "Not found" }); return; }
 
@@ -129,14 +129,14 @@ router.get("/:tournamentId", async (req: AuthRequest, res) => {
 
 router.patch("/:tournamentId", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const tid = parseInt(req.params.tournamentId, 10);
+    const tid = parseInt(String(req.params.tournamentId), 10);
     const body = assertJsonBody(req, res);
     if (!body) return;
     const { status } = body;
 
     const [tournament] = await db.select().from(tournamentsTable).where(eq(tournamentsTable.id, tid)).limit(1);
     if (!tournament) { res.status(404).json({ error: "Not found" }); return; }
-    if (tournament.organizerId !== req.user!.userId && req.user!.role !== "admin") {
+    if (tournament.organizerId !== req.user!.userId && req.user!.role !== "admin" && req.user!.role !== "super_admin") {
       res.status(403).json({ error: "Forbidden" }); return;
     }
 
@@ -153,7 +153,7 @@ router.patch("/:tournamentId", requireAuth, async (req: AuthRequest, res) => {
 
 router.post("/:tournamentId/register", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const tid = parseInt(req.params.tournamentId, 10);
+    const tid = parseInt(String(req.params.tournamentId), 10);
     const body = assertJsonBody(req, res);
     if (!body) return;
     const teamName = typeof body.teamName === "string" ? body.teamName.trim() : "";
@@ -199,10 +199,10 @@ router.post("/:tournamentId/register", requireAuth, async (req: AuthRequest, res
 
 router.post("/:tournamentId/bracket", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const tid = parseInt(req.params.tournamentId, 10);
+    const tid = parseInt(String(req.params.tournamentId), 10);
     const [tournament] = await db.select().from(tournamentsTable).where(eq(tournamentsTable.id, tid)).limit(1);
     if (!tournament) { res.status(404).json({ error: "Not found" }); return; }
-    if (tournament.organizerId !== req.user!.userId && req.user!.role !== "admin") {
+    if (tournament.organizerId !== req.user!.userId && req.user!.role !== "admin" && req.user!.role !== "super_admin") {
       res.status(403).json({ error: "Forbidden" }); return;
     }
 
@@ -265,12 +265,12 @@ router.post("/:tournamentId/bracket", requireAuth, async (req: AuthRequest, res)
 
 router.patch("/:tournamentId/matches/:matchId", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const tid = parseInt(req.params.tournamentId, 10);
-    const mid = parseInt(req.params.matchId, 10);
+    const tid = parseInt(String(req.params.tournamentId), 10);
+    const mid = parseInt(String(req.params.matchId), 10);
 
     const [tournament] = await db.select().from(tournamentsTable).where(eq(tournamentsTable.id, tid)).limit(1);
     if (!tournament) { res.status(404).json({ error: "Not found" }); return; }
-    if (tournament.organizerId !== req.user!.userId && req.user!.role !== "admin") {
+    if (tournament.organizerId !== req.user!.userId && req.user!.role !== "admin" && req.user!.role !== "super_admin") {
       res.status(403).json({ error: "Forbidden" }); return;
     }
 

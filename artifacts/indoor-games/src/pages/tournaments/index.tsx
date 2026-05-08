@@ -112,15 +112,9 @@ export default function TournamentsPage() {
                           <Trophy className="w-6 h-6 text-primary" />
                         </div>
                         <div className="flex flex-col items-end gap-1">
-                          {(t.competitionKind || "tournament") === "league" ? (
-                            <span className="text-xs font-bold px-3 py-1 rounded-full text-cyan-300 bg-cyan-400/10">
-                              League
-                            </span>
-                          ) : (
-                            <span className="text-xs font-bold px-3 py-1 rounded-full text-primary/90 bg-primary/10">
-                              Tournament
-                            </span>
-                          )}
+                          <span className="text-xs font-bold px-3 py-1 rounded-full text-primary/90 bg-primary/10">
+                            Tournament
+                          </span>
                           <span className={`text-xs font-bold px-3 py-1 rounded-full ${status.color}`}>{status.label}</span>
                         </div>
                       </div>

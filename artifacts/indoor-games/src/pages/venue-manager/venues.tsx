@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useGetMyVenues, useCreateVenue, useUpdateVenue, useDeleteVenue } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
-import { Button } from "@/components/ui/primitives";
+import { Button, Input } from "@/components/ui/primitives";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
 import { ArrowLeft, Building2, Plus, Edit3, Trash2, CheckCircle, MapPin, Clock, Layers } from "lucide-react";
-import type { Venue, VenueCourt } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { Venue, VenueCourt } from "@workspace/api-client-react";
 
 const SPORTS = ["Cricket", "Badminton", "Football", "Basketball", "Squash", "Snooker", "Tennis", "Volleyball", "Padel", "Table tennis"];
 const AMENITIES = ["Parking", "Washroom", "Cafeteria", "WiFi", "AC", "Locker Room", "First Aid", "Security"];
@@ -201,6 +201,8 @@ export default function VenueManagerVenuesPage() {
             ))}
           </div>
         )}
+
+        {/* Cafe owner invites moved to /venue-manager/users */}
       </div>
 
       {/* Venue Form Modal */}

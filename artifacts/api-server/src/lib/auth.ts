@@ -8,7 +8,13 @@ const JWT_EXPIRES_IN = "7d";
 export interface JwtPayload {
   userId: number;
   email: string;
-  role: string;
+  role: Role;
+}
+
+export type Role = "player" | "venue_manager" | "cafe_owner" | "admin" | "super_admin";
+
+export function isAdminLike(role: Role): boolean {
+  return role === "admin" || role === "super_admin";
 }
 
 export function signToken(payload: JwtPayload): string {
@@ -48,7 +54,7 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
   }
 }
 
-export function requireRole(...roles: string[]) {
+export function requireRole(...roles: Role[]) {
   return (req: AuthRequest, res: Response, next: NextFunction) => {
     if (!req.user) {
       res.status(401).json({ error: "Unauthorized" });
@@ -60,4 +66,16 @@ export function requireRole(...roles: string[]) {
     }
     next();
   };
+}
+
+export function requireAdminLike(req: AuthRequest, res: Response, next: NextFunction) {
+  if (!req.user) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  if (!isAdminLike(req.user.role)) {
+    res.status(403).json({ error: "Forbidden", message: "Admin access required" });
+    return;
+  }
+  next();
 }

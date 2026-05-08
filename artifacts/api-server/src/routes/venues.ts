@@ -28,6 +28,12 @@ function parseNonNegativePrice(v: unknown): number | null {
   return null;
 }
 
+function parsePercentage(v: unknown): number | null {
+  const n = parseNonNegativePrice(v);
+  if (n == null || n > 100) return null;
+  return n;
+}
+
 function parseCourts(input: unknown): VenueCourtConfig[] {
   if (input === undefined || input === null) return [];
   if (!Array.isArray(input)) return [];
@@ -122,7 +128,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.post("/", requireAuth, requireRole("admin", "venue_manager"), async (req: AuthRequest, res) => {
+router.post("/", requireAuth, requireRole("super_admin", "admin", "venue_manager"), async (req: AuthRequest, res) => {
   try {
     const raw = req.body;
     if (raw == null || typeof raw !== "object" || Array.isArray(raw)) {
@@ -147,6 +153,7 @@ router.post("/", requireAuth, requireRole("admin", "venue_manager"), async (req:
       closeTime,
       isActive,
       ownerId: bodyOwnerId,
+      ownerSharePercentage,
       courts: bodyCourts,
     } = raw as Record<string, unknown>;
 
@@ -190,9 +197,18 @@ router.post("/", requireAuth, requireRole("admin", "venue_manager"), async (req:
     }
 
     let ownerId = selfOwnerId;
-    if (req.user!.role === "admin" && bodyOwnerId !== undefined && bodyOwnerId !== null) {
+    if ((req.user!.role === "admin" || req.user!.role === "super_admin") && bodyOwnerId !== undefined && bodyOwnerId !== null) {
       const oid = parsePositiveInt(bodyOwnerId);
       if (oid != null) ownerId = oid;
+    }
+
+    const ownerShare = ownerSharePercentage === undefined ? 70 : parsePercentage(ownerSharePercentage);
+    if (ownerShare == null) {
+      res.status(400).json({
+        error: "Validation error",
+        message: "ownerSharePercentage must be a number between 0 and 100",
+      });
+      return;
     }
 
     const amenityList = Array.isArray(amenities)
@@ -218,6 +234,7 @@ router.post("/", requireAuth, requireRole("admin", "venue_manager"), async (req:
       closeTime: typeof closeTime === "string" && closeTime ? closeTime : "22:00",
       isActive: typeof isActive === "boolean" ? isActive : true,
       ownerId,
+      ownerSharePercentage: ownerShare,
     }).returning();
 
     res.status(201).json(venue);
@@ -234,7 +251,7 @@ router.post("/", requireAuth, requireRole("admin", "venue_manager"), async (req:
 
 router.get("/:venueId/reviews", async (req, res) => {
   try {
-    const venueId = parseInt(req.params.venueId, 10);
+    const venueId = parseInt(String(req.params.venueId), 10);
     const rows = await db
       .select({
         id: venueReviewsTable.id,
@@ -266,7 +283,7 @@ router.get("/:venueId/reviews", async (req, res) => {
 
 router.post("/:venueId/reviews", requireAuth, async (req: AuthRequest, res) => {
   try {
-    const venueId = parseInt(req.params.venueId, 10);
+    const venueId = parseInt(String(req.params.venueId), 10);
     const raw = assertJsonBody(req, res);
     if (!raw) return;
     const rating = raw.rating;
@@ -329,7 +346,7 @@ router.post("/:venueId/reviews", requireAuth, async (req: AuthRequest, res) => {
 
 router.get("/:venueId", async (req, res) => {
   try {
-    const venueId = parseInt(req.params.venueId, 10);
+    const venueId = parseInt(String(req.params.venueId), 10);
     const [venue] = await db.select().from(venuesTable).where(eq(venuesTable.id, venueId)).limit(1);
 
     if (!venue) {
@@ -344,9 +361,9 @@ router.get("/:venueId", async (req, res) => {
   }
 });
 
-router.put("/:venueId", requireAuth, requireRole("admin", "venue_manager"), async (req: AuthRequest, res) => {
+router.put("/:venueId", requireAuth, requireRole("super_admin", "admin", "venue_manager"), async (req: AuthRequest, res) => {
   try {
-    const venueId = parseInt(req.params.venueId, 10);
+    const venueId = parseInt(String(req.params.venueId ?? ""), 10);
     const raw = req.body;
     if (raw == null || typeof raw !== "object" || Array.isArray(raw)) {
       res.status(400).json({
@@ -369,6 +386,7 @@ router.put("/:venueId", requireAuth, requireRole("admin", "venue_manager"), asyn
       openTime,
       closeTime,
       isActive,
+      ownerSharePercentage,
       courts: bodyCourtsPut,
     } = raw as Record<string, unknown>;
 
@@ -379,7 +397,7 @@ router.put("/:venueId", requireAuth, requireRole("admin", "venue_manager"), asyn
     }
 
     const uid = Number(req.user!.userId);
-    if (req.user!.role === "venue_manager" && existing.ownerId !== uid) {
+    if ((req.user!.role === "venue_manager" || req.user!.role === "cafe_owner") && existing.ownerId !== uid) {
       res.status(403).json({ error: "Forbidden", message: "You can only edit your own venues" });
       return;
     }
@@ -407,6 +425,13 @@ router.put("/:venueId", requireAuth, requireRole("admin", "venue_manager"), asyn
       return;
     }
 
+    const ownerSharePut =
+      ownerSharePercentage !== undefined ? parsePercentage(ownerSharePercentage) : existing.ownerSharePercentage;
+    if (ownerSharePut == null) {
+      res.status(400).json({ error: "Validation error", message: "Invalid ownerSharePercentage (0-100)" });
+      return;
+    }
+
     const [venue] = await db.update(venuesTable)
       .set({
         name: typeof name === "string" ? name : existing.name,
@@ -422,6 +447,7 @@ router.put("/:venueId", requireAuth, requireRole("admin", "venue_manager"), asyn
         openTime: typeof openTime === "string" && openTime ? openTime : existing.openTime,
         closeTime: typeof closeTime === "string" && closeTime ? closeTime : existing.closeTime,
         isActive: typeof isActive === "boolean" ? isActive : existing.isActive,
+        ownerSharePercentage: ownerSharePut,
         updatedAt: new Date(),
       })
       .where(eq(venuesTable.id, venueId))
@@ -439,9 +465,9 @@ router.put("/:venueId", requireAuth, requireRole("admin", "venue_manager"), asyn
   }
 });
 
-router.delete("/:venueId", requireAuth, requireRole("admin"), async (req, res) => {
+router.delete("/:venueId", requireAuth, requireRole("super_admin", "admin"), async (req, res) => {
   try {
-    const venueId = parseInt(req.params.venueId, 10);
+    const venueId = parseInt(String(req.params.venueId ?? ""), 10);
     await db.delete(venuesTable).where(eq(venuesTable.id, venueId));
     res.json({ message: "Venue deleted successfully" });
   } catch (err) {
@@ -452,7 +478,7 @@ router.delete("/:venueId", requireAuth, requireRole("admin"), async (req, res) =
 
 router.get("/:venueId/availability", async (req, res) => {
   try {
-    const venueId = parseInt(req.params.venueId, 10);
+    const venueId = parseInt(String(req.params.venueId ?? ""), 10);
     const { date } = req.query as { date?: string };
 
     if (!date) {

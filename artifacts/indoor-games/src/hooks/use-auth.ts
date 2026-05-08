@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { useGetCurrentUser } from "@workspace/api-client-react";
-import type { User } from "@workspace/api-client-react/src/generated/api.schemas";
+import { useGetCurrentUser, getGetCurrentUserQueryKey, type User } from "@workspace/api-client-react";
 
 interface AuthState {
   token: string | null;
@@ -36,6 +35,7 @@ export function useAuth() {
   // Try to fetch user if we have a token
   const { data: serverUser, isError } = useGetCurrentUser({
     query: {
+      queryKey: getGetCurrentUserQueryKey(),
       enabled: !!token,
       retry: false,
     }
@@ -55,9 +55,10 @@ export function useAuth() {
     user,
     token,
     isAuthenticated: !!token && !!user,
-    isAdmin: user?.role === "admin",
-    /** Venue portal: only venue_manager (super admin uses /admin, not /venue-manager) */
+    isAdmin: user?.role === "admin" || user?.role === "super_admin",
     isVenueManager: user?.role === "venue_manager",
+    isCafeOwner: user?.role === "cafe_owner",
+    isPlayer: user?.role === "player",
     setToken,
     setUser,
     logout
